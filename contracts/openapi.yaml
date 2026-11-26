@@ -1,0 +1,412 @@
+openapi: 3.1.0
+info:
+  title: VeriUBO — Multimodal KYB & UBO Verification API
+  version: 1.0.0
+  description: >
+    Shared REST API contract between the VeriUBO React Compliance Workbench (frontend)
+    and the Python FastAPI + PP-OCRv4 + Qwen2.5-VL-7B + Neuro-Symbolic UBO Verifier backend.
+    All bounding boxes use normalized page coordinates [x1, y1, x2, y2] in [0.0, 1.0].
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local RTX 5080 FastAPI backend
+
+paths:
+  /health:
+    get:
+      summary: Backend health, GPU telemetry, and loaded model versions
+      responses:
+        "200":
+          description: Healthy backend metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /cases:
+    get:
+      summary: List all KYB/UBO verification cases
+      responses:
+        "200":
+          description: List of case summaries
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [cases]
+                properties:
+                  cases:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CaseSummary"
+
+  /cases/analyze:
+    post:
+      summary: Upload multi-document filing packet (PDF/PNG/JPG) and start verification agent
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [files]
+              properties:
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                target_company:
+                  type: string
+                ubo_threshold_pct:
+                  type: number
+                  default: 25.0
+                max_mismerge_rate:
+                  type: number
+                  default: 0.01
+                run_mode:
+                  type: string
+                  enum: [full_agent, fast_ocr_verifier, replay_demo]
+                  default: full_agent
+      responses:
+        "202":
+          description: Verification job accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyzeJobResponse"
+
+  /jobs/{job_id}:
+    get:
+      summary: Poll running agent verification job status and live trace tail
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Current job status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobStatusResponse"
+
+  /cases/{case_id}:
+    get:
+      summary: Fetch full structured case detail (documents, bboxes, graph, trace, HITL queue)
+      parameters:
+        - name: case_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Complete case payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseDetail"
+
+  /cases/{case_id}/pages/{page_id}/image:
+    get:
+      summary: Retrieve rendered scan image (PNG) for a specific document page
+      parameters:
+        - name: case_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: page_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: PNG image bytes
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+
+  /cases/{case_id}/crop:
+    post:
+      summary: Trigger on-demand 300 DPI active visual crop & OCR/VLM re-inspection
+      parameters:
+        - name: case_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [doc_id, page_number, bbox]
+              properties:
+                doc_id:
+                  type: string
+                page_number:
+                  type: integer
+                bbox:
+                  $ref: "#/components/schemas/BBox"
+                dpi:
+                  type: integer
+                  default: 300
+                pad:
+                  type: number
+                  default: 0.02
+      responses:
+        "200":
+          description: Re-inspected crop image & CTC token confidence breakdown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CropInspection"
+
+  /cases/{case_id}/review:
+    post:
+      summary: Submit a Surgical HITL analyst resolution and recompute the UBO graph
+      parameters:
+        - name: case_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewActionRequest"
+      responses:
+        "200":
+          description: Updated case detail after deterministic graph re-verification
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseDetail"
+
+  /cases/{case_id}/risk-policy:
+    post:
+      summary: Recalibrate Conformal Risk Control threshold & UBO regulatory cutoff
+      parameters:
+        - name: case_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [max_mismerge_rate, ubo_threshold_pct]
+              properties:
+                max_mismerge_rate:
+                  type: number
+                  minimum: 0.001
+                  maximum: 0.05
+                ubo_threshold_pct:
+                  type: number
+                  enum: [10, 25]
+                as_of_date:
+                  type: string
+                  nullable: true
+      responses:
+        "200":
+          description: Updated case detail with recalibrated risk gate decisions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseDetail"
+
+  /cases/{case_id}/audit-dossier:
+    get:
+      summary: Export regulator-ready compliance audit dossier JSON
+      parameters:
+        - name: case_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Immutable compliance evidence bundle
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditDossier"
+
+  /eval/summary:
+    get:
+      summary: Fetch layered post-training ablations, Risk-Coverage curves, and OOD SEC/UKCH metrics
+      responses:
+        "200":
+          description: Evaluation & ablation report payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvalSummaryResponse"
+
+components:
+  schemas:
+    BBox:
+      type: array
+      minItems: 4
+      maxItems: 4
+      items:
+        type: number
+        minimum: 0
+        maximum: 1
+      description: Normalized [x1, y1, x2, y2] in [0, 1] relative to page width and height
+
+    HealthResponse:
+      type: object
+      required: [status, mode, models_loaded, version]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+        mode:
+          type: string
+          enum: [gpu_live, cpu_verifier, replay_demo]
+        gpu_name:
+          type: string
+          nullable: true
+        vram_gb:
+          type: number
+          nullable: true
+        models_loaded:
+          type: object
+          required: [ocr, vlm, verifier]
+          properties:
+            ocr: { type: string }
+            vlm: { type: string }
+            verifier: { type: string }
+        version: { type: string }
+
+    CaseSummary:
+      type: object
+      required:
+        - case_id
+        - target_company
+        - jurisdiction
+        - decision
+        - ubo_count
+        - unresolved_hitl_count
+        - document_count
+        - risk_score
+        - tags
+      properties:
+        case_id: { type: string }
+        target_company: { type: string }
+        jurisdiction: { type: string }
+        decision:
+          type: string
+          enum: [auto_cleared, surgical_review, escalated_blocked]
+        ubo_count: { type: integer }
+        unresolved_hitl_count: { type: integer }
+        document_count: { type: integer }
+        risk_score: { type: number }
+        tags:
+          type: array
+          items: { type: string }
+
+    AnalyzeJobResponse:
+      type: object
+      required: [job_id, case_id, status]
+      properties:
+        job_id: { type: string }
+        case_id: { type: string }
+        status:
+          type: string
+          enum: [queued, running, completed, failed]
+
+    JobStatusResponse:
+      type: object
+      required: [job_id, case_id, status, progress_pct, current_step]
+      properties:
+        job_id: { type: string }
+        case_id: { type: string }
+        status:
+          type: string
+          enum: [queued, running, completed, failed]
+        progress_pct: { type: integer }
+        current_step: { type: string }
+        error:
+          type: string
+          nullable: true
+
+    CropInspection:
+      type: object
+      required:
+        - crop_id
+        - doc_id
+        - page_id
+        - page_number
+        - bbox
+        - dpi
+        - raw_ocr_text
+        - reinspected_text
+        - raw_confidence
+        - reinspected_confidence
+        - trigger_reason
+        - ctc_tokens
+      properties:
+        crop_id: { type: string }
+        doc_id: { type: string }
+        page_id: { type: string }
+        page_number: { type: integer }
+        bbox: { $ref: "#/components/schemas/BBox" }
+        dpi: { type: integer }
+        image_url: { type: string, nullable: true }
+        image_base64: { type: string, nullable: true }
+        raw_ocr_text: { type: string }
+        reinspected_text: { type: string }
+        raw_confidence: { type: number }
+        reinspected_confidence: { type: number }
+        trigger_reason: { type: string }
+        ctc_tokens:
+          type: array
+          items:
+            type: object
+            required: [char, prob]
+            properties:
+              char: { type: string }
+              prob: { type: number }
+              alt_char: { type: string, nullable: true }
+              alt_prob: { type: number, nullable: true }
+
+    ReviewActionRequest:
+      type: object
+      required: [item_id, action]
+      properties:
+        item_id: { type: string }
+        action:
+          type: string
+          enum: [confirm_merge, keep_separate, accept_reinspection, override_value, escalate_senior]
+        override_pct:
+          type: number
+          nullable: true
+        reviewer_note:
+          type: string
+          nullable: true
+
+    CaseDetail:
+      type: object
+      description: Full case payload mirrored identically in frontend/src/types/kyc.ts
+
+    AuditDossier:
+      type: object
+      description: Immutable audit export bundle
+
+    EvalSummaryResponse:
+      type: object
+      description: Post-training ablation table, Risk-Coverage curves, and failure attribution

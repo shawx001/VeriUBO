@@ -1,0 +1,2343 @@
+[
+  {
+    "case_id": "MERIDIAN-2024-001",
+    "target_company": "Meridian Global Logistics Holdings LLC",
+    "target_entity_id": "ent_target",
+    "jurisdiction": "Delaware, USA · FinCEN CDD",
+    "filing_bundle_label": "3 Filings · 4 Key Pages · Multi-Year Bundle (2021–2024)",
+    "created_at": "2026-11-26T09:12:00Z",
+    "decision": "surgical_review",
+    "ubo_threshold_pct": 25,
+    "max_mismerge_rate": 0.01,
+    "conformal_tau": 0.145,
+    "available_snapshots": [
+      "2024-09 (Current)",
+      "2021-03 (Initial Filing)"
+    ],
+    "active_snapshot": "2024-09 (Current)",
+    "tags": [
+      "Multi-Hop UBO",
+      "Active 300 DPI Zoom",
+      "Temporal Superseding",
+      "Homonym HITL"
+    ],
+    "documents": [
+      {
+        "doc_id": "doc_cap_2024",
+        "filename": "Meridian_Restated_CapTable_2024.pdf",
+        "doc_type": "cap_table_schedule",
+        "filing_date": "2024-06-18",
+        "sha256_short": "a94f3c1e",
+        "superseded_by": null,
+        "pages": [
+          {
+            "page_id": "meridian_p4",
+            "doc_id": "doc_cap_2024",
+            "page_number": 4,
+            "total_pages_in_doc": 6,
+            "title": "Schedule A — Restated Capitalization Table (Scanned)",
+            "filing_date": "2024-06-18",
+            "scan_quality": "degraded_scan",
+            "skew_deg": -0.7,
+            "image_url": null,
+            "facsimile_template_id": "meridian_cap_p4",
+            "bboxes": [
+              {
+                "bbox_id": "bb_m_northstar",
+                "doc_id": "doc_cap_2024",
+                "page_id": "meridian_p4",
+                "page_number": 4,
+                "bbox": [
+                  0.08,
+                  0.34,
+                  0.91,
+                  0.405
+                ],
+                "label": "Northstar HoldCo Ltd · 30.00%",
+                "ocr_text": "Northstar HoldCo Ltd (Cayman #CR-41908) | Class A | 30.00%",
+                "ocr_confidence": 0.98,
+                "status": "verified",
+                "linked_edge_ids": [
+                  "e_northstar_target"
+                ]
+              },
+              {
+                "bbox_id": "bb_m_marcus",
+                "doc_id": "doc_cap_2024",
+                "page_id": "meridian_p4",
+                "page_number": 4,
+                "bbox": [
+                  0.08,
+                  0.415,
+                  0.91,
+                  0.48
+                ],
+                "label": "Marcus Sterling · 22.50% (Managing Member)",
+                "ocr_text": "Marcus Sterling (Managing Member) | Class A | 22.50%",
+                "ocr_confidence": 0.97,
+                "status": "verified",
+                "linked_edge_ids": [
+                  "e_marcus_target"
+                ]
+              },
+              {
+                "bbox_id": "bb_m_james_chen",
+                "doc_id": "doc_cap_2024",
+                "page_id": "meridian_p4",
+                "page_number": 4,
+                "bbox": [
+                  0.08,
+                  0.49,
+                  0.91,
+                  0.555
+                ],
+                "label": "James Chen (DE Resident) · 12.50%",
+                "ocr_text": "James Chen (Wilmington, DE) | Class A | 12.50%",
+                "ocr_confidence": 0.95,
+                "status": "conflict",
+                "linked_edge_ids": [
+                  "e_james_chen_target"
+                ],
+                "note": "Potential homonym with \"J. Chen\" on Amendment p.2 (14.00%). Combined = 26.50% (>= 25% UBO)."
+              },
+              {
+                "bbox_id": "bb_m_pacific",
+                "doc_id": "doc_cap_2024",
+                "page_id": "meridian_p4",
+                "page_number": 4,
+                "bbox": [
+                  0.08,
+                  0.565,
+                  0.91,
+                  0.63
+                ],
+                "label": "Pacific Maritime Partners LP · 9.50%",
+                "ocr_text": "Pacific Maritime Partners LP (SG) | Class B | 9.50%",
+                "ocr_confidence": 0.96,
+                "status": "verified",
+                "linked_edge_ids": [
+                  "e_pacific_target"
+                ]
+              },
+              {
+                "bbox_id": "bb_m_okafor_zoom",
+                "doc_id": "doc_cap_2024",
+                "page_id": "meridian_p4",
+                "page_number": 4,
+                "bbox": [
+                  0.08,
+                  0.64,
+                  0.91,
+                  0.715
+                ],
+                "label": "David K. Okafor · 3.50% [300 DPI Repaired]",
+                "ocr_text": "Raw OCR: 8.50% -> Active 300 DPI Zoom: 3.50% (stamp overlap)",
+                "ocr_confidence": 0.96,
+                "status": "active_zoom_resolved",
+                "linked_edge_ids": [
+                  "e_okafor_target"
+                ],
+                "linked_crop_id": "crop_okafor_350",
+                "note": "Stamp overlap caused raw scan misread (8.50%). Conservation check failed at 105.0%, triggering crop_and_inspect."
+              }
+            ]
+          },
+          {
+            "page_id": "meridian_p5",
+            "doc_id": "doc_cap_2024",
+            "page_number": 5,
+            "total_pages_in_doc": 6,
+            "title": "Schedule A (Cont.) — Trust Holdings & Footnotes",
+            "filing_date": "2024-06-18",
+            "scan_quality": "medium_scan",
+            "skew_deg": 0.4,
+            "image_url": null,
+            "facsimile_template_id": "meridian_cap_p5",
+            "bboxes": [
+              {
+                "bbox_id": "bb_m_apex_row",
+                "doc_id": "doc_cap_2024",
+                "page_id": "meridian_p5",
+                "page_number": 5,
+                "bbox": [
+                  0.08,
+                  0.25,
+                  0.91,
+                  0.325
+                ],
+                "label": "Apex Family Trust (2) · 8.00%",
+                "ocr_text": "Apex Family Trust [Footnote 2] | Class B | 8.00%",
+                "ocr_confidence": 0.97,
+                "status": "verified",
+                "linked_edge_ids": [
+                  "e_apex_target"
+                ]
+              },
+              {
+                "bbox_id": "bb_m_northstar_reg",
+                "doc_id": "doc_cap_2024",
+                "page_id": "meridian_p5",
+                "page_number": 5,
+                "bbox": [
+                  0.08,
+                  0.43,
+                  0.91,
+                  0.515
+                ],
+                "label": "Northstar Register: Elena Vance · 60.00%",
+                "ocr_text": "Exhibit B — Northstar HoldCo Ltd Member Register: Elena Vance 60.00%",
+                "ocr_confidence": 0.98,
+                "status": "verified",
+                "linked_edge_ids": [
+                  "e_elena_northstar"
+                ]
+              },
+              {
+                "bbox_id": "bb_m_footnote2",
+                "doc_id": "doc_cap_2024",
+                "page_id": "meridian_p5",
+                "page_number": 5,
+                "bbox": [
+                  0.08,
+                  0.68,
+                  0.91,
+                  0.78
+                ],
+                "label": "Footnote (2): Apex Trust -> Elena Vance 100%",
+                "ocr_text": "(2) Held via Apex Family Trust (NV); sole grantor and 100% beneficiary: Elena Vance.",
+                "ocr_confidence": 0.97,
+                "status": "verified",
+                "linked_edge_ids": [
+                  "e_elena_apex"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "doc_id": "doc_amend_2024",
+        "filename": "Share_Transfer_Amendment_Sep2024.pdf",
+        "doc_type": "transfer_amendment",
+        "filing_date": "2024-09-02",
+        "sha256_short": "71d8c204",
+        "superseded_by": null,
+        "pages": [
+          {
+            "page_id": "meridian_amend_p2",
+            "doc_id": "doc_amend_2024",
+            "page_number": 2,
+            "total_pages_in_doc": 3,
+            "title": "Second Amendment & Transfer Ledger (Supersedes 2021)",
+            "filing_date": "2024-09-02",
+            "scan_quality": "medium_scan",
+            "skew_deg": 0.3,
+            "image_url": null,
+            "facsimile_template_id": "meridian_amend_p2",
+            "bboxes": [
+              {
+                "bbox_id": "bb_m_supersede",
+                "doc_id": "doc_amend_2024",
+                "page_id": "meridian_amend_p2",
+                "page_number": 2,
+                "bbox": [
+                  0.08,
+                  0.25,
+                  0.91,
+                  0.36
+                ],
+                "label": "Superseding Clause (Overrides 2021 Articles)",
+                "ocr_text": "Section 2.1: Restates and supersedes 2021-03-14 Initial Cap Schedule in full.",
+                "ocr_confidence": 0.99,
+                "status": "verified",
+                "linked_edge_ids": [
+                  "e_old_marcus",
+                  "e_old_northstar"
+                ]
+              },
+              {
+                "bbox_id": "bb_m_j_chen",
+                "doc_id": "doc_amend_2024",
+                "page_id": "meridian_amend_p2",
+                "page_number": 2,
+                "bbox": [
+                  0.08,
+                  0.45,
+                  0.91,
+                  0.545
+                ],
+                "label": "J. Chen (Cayman #8821) · 14.00% [Homonym]",
+                "ocr_text": "Transferee: J. Chen | Cayman Registry ID #8821 | Units Assigned: 14.00%",
+                "ocr_confidence": 0.94,
+                "status": "conflict",
+                "linked_edge_ids": [
+                  "e_j_chen_target"
+                ],
+                "note": "Missing DOB & residential address. Cannot safely merge with James Chen (Wilmington, DE)."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "doc_id": "doc_inc_2021",
+        "filename": "Articles_of_Incorporation_Mar2021.pdf",
+        "doc_type": "articles_of_incorporation",
+        "filing_date": "2021-03-14",
+        "sha256_short": "3c09b8aa",
+        "superseded_by": "doc_amend_2024",
+        "pages": [
+          {
+            "page_id": "meridian_2021_p1",
+            "doc_id": "doc_inc_2021",
+            "page_number": 1,
+            "total_pages_in_doc": 2,
+            "title": "Initial Organizational Schedule [SUPERSEDED BY 2024]",
+            "filing_date": "2021-03-14",
+            "scan_quality": "degraded_scan",
+            "skew_deg": -1,
+            "image_url": null,
+            "facsimile_template_id": "meridian_2021_p1",
+            "bboxes": [
+              {
+                "bbox_id": "bb_m_2021_table",
+                "doc_id": "doc_inc_2021",
+                "page_id": "meridian_2021_p1",
+                "page_number": 1,
+                "bbox": [
+                  0.08,
+                  0.36,
+                  0.91,
+                  0.62
+                ],
+                "label": "2021 Initial Cap Table [SUPERSEDED]",
+                "ocr_text": "Marcus Sterling 45.0% | Northstar HoldCo 35.0% | Pacific Maritime 20.0%",
+                "ocr_confidence": 0.93,
+                "status": "superseded",
+                "linked_edge_ids": [
+                  "e_old_marcus",
+                  "e_old_northstar",
+                  "e_old_pacific"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "entities": [
+      {
+        "entity_id": "ent_elena",
+        "name": "Elena Vance",
+        "kind": "natural_person",
+        "jurisdiction": "USA",
+        "tier": 0
+      },
+      {
+        "entity_id": "ent_marcus",
+        "name": "Marcus Sterling",
+        "kind": "natural_person",
+        "jurisdiction": "USA",
+        "is_control_prong": true,
+        "control_role": "Managing Member & CEO",
+        "tier": 0
+      },
+      {
+        "entity_id": "ent_james_chen",
+        "name": "James Chen",
+        "kind": "natural_person",
+        "jurisdiction": "Delaware, USA",
+        "registry_id": "DE-RES-104",
+        "tier": 0
+      },
+      {
+        "entity_id": "ent_j_chen",
+        "name": "J. Chen",
+        "kind": "natural_person",
+        "jurisdiction": "Cayman Islands",
+        "registry_id": "KY-#8821",
+        "tier": 0
+      },
+      {
+        "entity_id": "ent_okafor",
+        "name": "David K. Okafor",
+        "kind": "natural_person",
+        "jurisdiction": "UK",
+        "tier": 0
+      },
+      {
+        "entity_id": "ent_northstar",
+        "name": "Northstar HoldCo Ltd",
+        "kind": "corporate",
+        "jurisdiction": "Cayman Islands",
+        "registry_id": "CR-41908",
+        "tier": 1
+      },
+      {
+        "entity_id": "ent_apex_trust",
+        "name": "Apex Family Trust",
+        "kind": "trust",
+        "jurisdiction": "Nevada, USA",
+        "tier": 1
+      },
+      {
+        "entity_id": "ent_pacific",
+        "name": "Pacific Maritime Partners LP",
+        "kind": "corporate",
+        "jurisdiction": "Singapore",
+        "tier": 1
+      },
+      {
+        "entity_id": "ent_target",
+        "name": "Meridian Global Logistics Holdings LLC",
+        "kind": "target",
+        "jurisdiction": "Delaware, USA",
+        "registry_id": "DE-7721904",
+        "tier": 2
+      }
+    ],
+    "edges": [
+      {
+        "edge_id": "e_elena_northstar",
+        "source_id": "ent_elena",
+        "target_id": "ent_northstar",
+        "pct": 60,
+        "share_class": "Ordinary",
+        "effective_date": "2024-06-18",
+        "is_active": true,
+        "status": "verified",
+        "confidence": 0.98,
+        "risk_score": 0.03,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_cap_2024",
+            "page_id": "meridian_p5",
+            "page_number": 5,
+            "bbox_id": "bb_m_northstar_reg",
+            "bbox": [
+              0.08,
+              0.43,
+              0.91,
+              0.515
+            ],
+            "snippet": "Exhibit B — Northstar HoldCo Ltd Member Register: Elena Vance 60.00%"
+          }
+        ]
+      },
+      {
+        "edge_id": "e_elena_apex",
+        "source_id": "ent_elena",
+        "target_id": "ent_apex_trust",
+        "pct": 100,
+        "share_class": "Beneficiary Interest",
+        "effective_date": "2024-06-18",
+        "is_active": true,
+        "status": "verified",
+        "confidence": 0.97,
+        "risk_score": 0.04,
+        "footnote_ref": "Footnote (2)",
+        "evidence_refs": [
+          {
+            "doc_id": "doc_cap_2024",
+            "page_id": "meridian_p5",
+            "page_number": 5,
+            "bbox_id": "bb_m_footnote2",
+            "bbox": [
+              0.08,
+              0.68,
+              0.91,
+              0.78
+            ],
+            "snippet": "(2) Held via Apex Family Trust (NV); sole grantor & beneficiary: Elena Vance."
+          }
+        ]
+      },
+      {
+        "edge_id": "e_northstar_target",
+        "source_id": "ent_northstar",
+        "target_id": "ent_target",
+        "pct": 30,
+        "share_class": "Class A Units",
+        "effective_date": "2024-06-18",
+        "is_active": true,
+        "status": "verified",
+        "confidence": 0.98,
+        "risk_score": 0.02,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_cap_2024",
+            "page_id": "meridian_p4",
+            "page_number": 4,
+            "bbox_id": "bb_m_northstar",
+            "bbox": [
+              0.08,
+              0.34,
+              0.91,
+              0.405
+            ],
+            "snippet": "Northstar HoldCo Ltd (Cayman #CR-41908) | Class A | 30.00%"
+          }
+        ]
+      },
+      {
+        "edge_id": "e_apex_target",
+        "source_id": "ent_apex_trust",
+        "target_id": "ent_target",
+        "pct": 8,
+        "share_class": "Class B Units",
+        "effective_date": "2024-06-18",
+        "is_active": true,
+        "status": "verified",
+        "confidence": 0.97,
+        "risk_score": 0.04,
+        "footnote_ref": "Footnote (2)",
+        "evidence_refs": [
+          {
+            "doc_id": "doc_cap_2024",
+            "page_id": "meridian_p5",
+            "page_number": 5,
+            "bbox_id": "bb_m_apex_row",
+            "bbox": [
+              0.08,
+              0.25,
+              0.91,
+              0.325
+            ],
+            "snippet": "Apex Family Trust (2) | Class B | 8.00%"
+          }
+        ]
+      },
+      {
+        "edge_id": "e_marcus_target",
+        "source_id": "ent_marcus",
+        "target_id": "ent_target",
+        "pct": 22.5,
+        "share_class": "Class A Units",
+        "effective_date": "2024-06-18",
+        "is_active": true,
+        "status": "verified",
+        "confidence": 0.97,
+        "risk_score": 0.05,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_cap_2024",
+            "page_id": "meridian_p4",
+            "page_number": 4,
+            "bbox_id": "bb_m_marcus",
+            "bbox": [
+              0.08,
+              0.415,
+              0.91,
+              0.48
+            ],
+            "snippet": "Marcus Sterling (Managing Member) | Class A | 22.50%"
+          }
+        ]
+      },
+      {
+        "edge_id": "e_james_chen_target",
+        "source_id": "ent_james_chen",
+        "target_id": "ent_target",
+        "pct": 12.5,
+        "share_class": "Class A Units",
+        "effective_date": "2024-06-18",
+        "is_active": true,
+        "status": "conflict",
+        "confidence": 0.95,
+        "risk_score": 0.42,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_cap_2024",
+            "page_id": "meridian_p4",
+            "page_number": 4,
+            "bbox_id": "bb_m_james_chen",
+            "bbox": [
+              0.08,
+              0.49,
+              0.91,
+              0.555
+            ],
+            "snippet": "James Chen (Wilmington, DE) | Class A | 12.50%"
+          }
+        ]
+      },
+      {
+        "edge_id": "e_j_chen_target",
+        "source_id": "ent_j_chen",
+        "target_id": "ent_target",
+        "pct": 14,
+        "share_class": "Class A Units",
+        "effective_date": "2024-09-02",
+        "is_active": true,
+        "status": "conflict",
+        "confidence": 0.94,
+        "risk_score": 0.46,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_amend_2024",
+            "page_id": "meridian_amend_p2",
+            "page_number": 2,
+            "bbox_id": "bb_m_j_chen",
+            "bbox": [
+              0.08,
+              0.45,
+              0.91,
+              0.545
+            ],
+            "snippet": "Transferee: J. Chen | Cayman Registry ID #8821 | 14.00%"
+          }
+        ]
+      },
+      {
+        "edge_id": "e_pacific_target",
+        "source_id": "ent_pacific",
+        "target_id": "ent_target",
+        "pct": 9.5,
+        "share_class": "Class B Units",
+        "effective_date": "2024-06-18",
+        "is_active": true,
+        "status": "verified",
+        "confidence": 0.96,
+        "risk_score": 0.09,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_cap_2024",
+            "page_id": "meridian_p4",
+            "page_number": 4,
+            "bbox_id": "bb_m_pacific",
+            "bbox": [
+              0.08,
+              0.565,
+              0.91,
+              0.63
+            ],
+            "snippet": "Pacific Maritime Partners LP (SG) | Class B | 9.50%"
+          }
+        ]
+      },
+      {
+        "edge_id": "e_okafor_target",
+        "source_id": "ent_okafor",
+        "target_id": "ent_target",
+        "pct": 3.5,
+        "share_class": "Class B Units",
+        "effective_date": "2024-06-18",
+        "is_active": true,
+        "status": "active_zoom_resolved",
+        "confidence": 0.96,
+        "risk_score": 0.08,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_cap_2024",
+            "page_id": "meridian_p4",
+            "page_number": 4,
+            "bbox_id": "bb_m_okafor_zoom",
+            "bbox": [
+              0.08,
+              0.64,
+              0.91,
+              0.715
+            ],
+            "snippet": "David K. Okafor | Class B | 3.50% (repaired from 8.50% via 300 DPI crop)"
+          }
+        ]
+      },
+      {
+        "edge_id": "e_old_marcus",
+        "source_id": "ent_marcus",
+        "target_id": "ent_target",
+        "pct": 45,
+        "share_class": "Initial Units",
+        "effective_date": "2021-03-14",
+        "is_active": false,
+        "superseded_by_edge_id": "e_marcus_target",
+        "status": "superseded",
+        "confidence": 0.93,
+        "risk_score": 0.05,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_inc_2021",
+            "page_id": "meridian_2021_p1",
+            "page_number": 1,
+            "bbox_id": "bb_m_2021_table",
+            "bbox": [
+              0.08,
+              0.36,
+              0.91,
+              0.62
+            ],
+            "snippet": "Initial Cap Table (2021): Marcus Sterling 45.00%"
+          }
+        ]
+      },
+      {
+        "edge_id": "e_old_northstar",
+        "source_id": "ent_northstar",
+        "target_id": "ent_target",
+        "pct": 35,
+        "share_class": "Initial Units",
+        "effective_date": "2021-03-14",
+        "is_active": false,
+        "superseded_by_edge_id": "e_northstar_target",
+        "status": "superseded",
+        "confidence": 0.93,
+        "risk_score": 0.05,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_inc_2021",
+            "page_id": "meridian_2021_p1",
+            "page_number": 1,
+            "bbox_id": "bb_m_2021_table",
+            "bbox": [
+              0.08,
+              0.36,
+              0.91,
+              0.62
+            ],
+            "snippet": "Initial Cap Table (2021): Northstar HoldCo 35.00%"
+          }
+        ]
+      },
+      {
+        "edge_id": "e_old_pacific",
+        "source_id": "ent_pacific",
+        "target_id": "ent_target",
+        "pct": 20,
+        "share_class": "Initial Units",
+        "effective_date": "2021-03-14",
+        "is_active": false,
+        "superseded_by_edge_id": "e_pacific_target",
+        "status": "superseded",
+        "confidence": 0.93,
+        "risk_score": 0.05,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_inc_2021",
+            "page_id": "meridian_2021_p1",
+            "page_number": 1,
+            "bbox_id": "bb_m_2021_table",
+            "bbox": [
+              0.08,
+              0.36,
+              0.91,
+              0.62
+            ],
+            "snippet": "Initial Cap Table (2021): Pacific Maritime 20.00%"
+          }
+        ]
+      }
+    ],
+    "crops": [
+      {
+        "crop_id": "crop_okafor_350",
+        "doc_id": "doc_cap_2024",
+        "page_id": "meridian_p4",
+        "page_number": 4,
+        "bbox": [
+          0.72,
+          0.64,
+          0.91,
+          0.715
+        ],
+        "dpi": 300,
+        "raw_ocr_text": "8.50%",
+        "reinspected_text": "3.50%",
+        "raw_confidence": 0.61,
+        "reinspected_confidence": 0.96,
+        "trigger_reason": "Verifier flagged Sum = 105.00% (+5.0% excess) + PP-OCRv4 CTC entropy 0.44 on cell [row 5, col 3] overlapped by red stamp.",
+        "ctc_tokens": [
+          {
+            "char": "3",
+            "prob": 0.96,
+            "alt_char": "8",
+            "alt_prob": 0.03
+          },
+          {
+            "char": ".",
+            "prob": 0.98,
+            "alt_char": ",",
+            "alt_prob": 0.01
+          },
+          {
+            "char": "5",
+            "prob": 0.97,
+            "alt_char": "6",
+            "alt_prob": 0.02
+          },
+          {
+            "char": "0",
+            "prob": 0.98,
+            "alt_char": "O",
+            "alt_prob": 0.01
+          },
+          {
+            "char": "%",
+            "prob": 0.99,
+            "alt_char": null,
+            "alt_prob": null
+          }
+        ],
+        "resolved_delta_note": "Re-reading at 300 DPI separates red stamp stroke from left curve of \"3\". Table total snaps from 105.00% -> 100.00% exactly."
+      }
+    ],
+    "verifier_checks": [
+      {
+        "check_id": "chk_conservation",
+        "category": "conservation",
+        "title": "Ownership Conservation (Sum = 100.00%)",
+        "status": "repaired_via_zoom",
+        "detail": "Initial pass summed to 105.00%. Triggered active 300 DPI crop on low-margin cell (David K. Okafor: 8.50% -> 3.50%). Restored exact 100.00%.",
+        "formula": "30.0 + 8.0 + 22.5 + 14.0 + 12.5 + 9.5 + 3.5 = 100.00%",
+        "linked_page_id": "meridian_p4",
+        "linked_bbox_id": "bb_m_okafor_zoom"
+      },
+      {
+        "check_id": "chk_temporal",
+        "category": "temporal_superseding",
+        "title": "Temporal Superseding (2021 -> 2024)",
+        "status": "pass",
+        "detail": "Section 2.1 of 2024-09-02 Amendment explicitly supersedes 2021-03-14 Articles. 3 historical edges isolated to prevent double-counting.",
+        "linked_page_id": "meridian_amend_p2",
+        "linked_bbox_id": "bb_m_supersede"
+      },
+      {
+        "check_id": "chk_homonym",
+        "category": "entity_resolution",
+        "title": "Homonym Disambiguation Guard (J. Chen vs James Chen)",
+        "status": "blocked",
+        "detail": "Asymmetric-Risk Policy abstained from merging \"J. Chen (Cayman #8821, 14.0%)\" with \"James Chen (Delaware, 12.5%)\". Combined 26.5% crosses 25% UBO cutoff.",
+        "formula": "14.0% + 12.5% = 26.5% >= 25.0% (UBO Flip Risk)",
+        "linked_page_id": "meridian_amend_p2",
+        "linked_bbox_id": "bb_m_j_chen"
+      },
+      {
+        "check_id": "chk_grounding",
+        "category": "evidence_grounding",
+        "title": "Evidence BBox & Footnote Grounding",
+        "status": "pass",
+        "detail": "9 / 9 active edges verified with exact (doc_id, page, bbox) provenance, including cross-page Footnote (2) linking Apex Family Trust to Elena Vance.",
+        "linked_page_id": "meridian_p5",
+        "linked_bbox_id": "bb_m_footnote2"
+      }
+    ],
+    "agent_trace": [
+      {
+        "step_index": 1,
+        "tool_name": "ppocr_v4_scan",
+        "title": "Fine-tuned PP-OCRv4 Rec Scan (4 pages)",
+        "latency_ms": 420,
+        "status": "ok",
+        "summary": "Extracted 114 text spans + token CTC entropy. Flagged 1 stamp-occluded numeric cell (entropy 0.44) on p.4.",
+        "payload_preview": "flagged_cells=[{page:4, raw:\"8.50%\", ctc_margin:0.17, bbox:[0.72,0.64,0.91,0.715]}]",
+        "linked_page_id": "meridian_p4",
+        "linked_bbox_id": "bb_m_okafor_zoom"
+      },
+      {
+        "step_index": 2,
+        "tool_name": "layout_table_stitch",
+        "title": "Cross-Page Table & Footnote Stitching",
+        "latency_ms": 145,
+        "status": "ok",
+        "summary": "Propagated Schedule A column headers from p.4 to p.5 and anchored Footnote (2) -> Apex Family Trust.",
+        "payload_preview": "stitched_rows=7, footnote_links=[{\"(2)\": \"Apex Family Trust -> Elena Vance (100%)\"}]",
+        "linked_page_id": "meridian_p5",
+        "linked_bbox_id": "bb_m_footnote2"
+      },
+      {
+        "step_index": 3,
+        "tool_name": "vlm_extract_graph",
+        "title": "Qwen2.5-VL-7B Grounded Graph Extraction",
+        "latency_ms": 1380,
+        "status": "ok",
+        "summary": "Emitted 9 active + 3 superseded edges with normalized bboxes and temporal superseding pointers.",
+        "payload_preview": "active_edges=9, superseded_edges=3, ungrounded_edges=0",
+        "linked_page_id": "meridian_amend_p2",
+        "linked_bbox_id": "bb_m_supersede"
+      },
+      {
+        "step_index": 4,
+        "tool_name": "verifier_check",
+        "title": "Symbolic Invariant Check — Conservation Fail",
+        "latency_ms": 14,
+        "status": "triggered_repair",
+        "summary": "Target Meridian sum = 105.00% (+5.00% violation). Pinpointed highest-entropy numeric cell on p.4.",
+        "payload_preview": "INVARIANT_FAIL: sum(Meridian)=105.00% != 100.00%; dispatch crop_and_inspect(p.4)",
+        "linked_page_id": "meridian_p4",
+        "linked_bbox_id": "bb_m_okafor_zoom"
+      },
+      {
+        "step_index": 5,
+        "tool_name": "crop_and_inspect",
+        "title": "Active Visual Zoom (300 DPI) on p.4 Stamp Cell",
+        "latency_ms": 510,
+        "status": "triggered_repair",
+        "summary": "Re-read cropped high-DPI patch: \"8.50%\" -> \"3.50%\" (conf 0.96). Re-ran verifier -> Sum = 100.00% PASS.",
+        "payload_preview": "crop_id=\"crop_okafor_350\", old=\"8.50%\", new=\"3.50%\", new_sum=100.00%",
+        "linked_page_id": "meridian_p4",
+        "linked_bbox_id": "bb_m_okafor_zoom",
+        "linked_crop_id": "crop_okafor_350"
+      },
+      {
+        "step_index": 6,
+        "tool_name": "leontief_ubo_solve",
+        "title": "Multi-Hop UBO Propagation",
+        "latency_ms": 9,
+        "status": "ok",
+        "summary": "Identified Elena Vance as UBO (60%×30% + 100%×8% = 26.00% >= 25%) and Marcus Sterling as Control Prong.",
+        "payload_preview": "UBO=[Elena Vance: 26.00%], Control=[Marcus Sterling: 22.50%]",
+        "linked_page_id": "meridian_p5",
+        "linked_bbox_id": "bb_m_northstar_reg"
+      },
+      {
+        "step_index": 7,
+        "tool_name": "conformal_risk_gate",
+        "title": "Conformal Risk Gate (alpha <= 1.0%) — Surgical Escalation",
+        "latency_ms": 11,
+        "status": "abstained",
+        "summary": "7/9 edges auto-cleared (risk <= tau 0.145). Escalated ONLY homonym pair (J. Chen vs James Chen, risk=0.46) to HITL.",
+        "payload_preview": "decision=\"surgical_review\", auto_cleared_edges=7/9, hitl_items=1",
+        "linked_page_id": "meridian_amend_p2",
+        "linked_bbox_id": "bb_m_j_chen"
+      }
+    ],
+    "hitl_queue": [
+      {
+        "item_id": "hitl_chen_homonym",
+        "kind": "homonym_entity",
+        "severity": "critical",
+        "title": "Homonym Entity Collision: \"James Chen\" vs \"J. Chen\"",
+        "summary": "Two records share surname/initial across different jurisdictions without DOB or passport match. Model abstained under asymmetric mis-merge penalty.",
+        "impact_note": "Regulatory Flip Risk: Separate = 12.5% & 14.0% (neither is UBO). Merged = 26.5% (triggers FinCEN >=25% UBO disclosure & KYC ID check).",
+        "status": "open",
+        "candidate_a": {
+          "entity_id": "ent_james_chen",
+          "label": "James Chen (Wilmington, DE)",
+          "pct": 12.5,
+          "evidence": "2024 Cap Table p.4 · Class A Units",
+          "page_id": "meridian_p4",
+          "bbox_id": "bb_m_james_chen"
+        },
+        "candidate_b": {
+          "entity_id": "ent_j_chen",
+          "label": "J. Chen (Cayman Registry #8821)",
+          "pct": 14,
+          "evidence": "Sep 2024 Transfer Amendment p.2 · Class A Units",
+          "page_id": "meridian_amend_p2",
+          "bbox_id": "bb_m_j_chen"
+        },
+        "linked_edge_id": "e_j_chen_target",
+        "recommended_actions": [
+          {
+            "action": "keep_separate",
+            "label": "Keep Separate Individuals",
+            "description": "Distinct jurisdictions (DE vs KY). Neither crosses 25% UBO cutoff.",
+            "variant": "secondary"
+          },
+          {
+            "action": "confirm_merge",
+            "label": "Confirm Same Person (Merge -> 26.5% UBO)",
+            "description": "Combines stakes into James Chen (26.5%) and flags as verified UBO.",
+            "variant": "primary"
+          },
+          {
+            "action": "escalate_senior",
+            "label": "Request Passport / RFI from Client",
+            "description": "Holds onboarding pending documentary ID verification.",
+            "variant": "danger"
+          }
+        ]
+      }
+    ],
+    "cycle_math": {
+      "has_cycle": false,
+      "cycle_entities": [],
+      "matrix_m_latex": "E = \\sum_{p \\in \\mathcal{P}} \\prod_{e \\in p} w_e",
+      "inverse_entries": [],
+      "explanation": "Acyclic ownership DAG verified. Exact path-product summation applied."
+    },
+    "ubos": [
+      {
+        "entity_id": "ent_elena",
+        "name": "Elena Vance",
+        "kind": "natural_person",
+        "direct_pct": 0,
+        "indirect_pct": 26,
+        "total_effective_pct": 26,
+        "is_ubo": true,
+        "is_control_prong": false,
+        "paths": [
+          {
+            "path_entity_ids": [
+              "ent_elena",
+              "ent_northstar",
+              "ent_target"
+            ],
+            "path_labels": [
+              "Elena Vance",
+              "Northstar HoldCo Ltd",
+              "Meridian Global Logistics Holdings LLC"
+            ],
+            "edge_pcts": [
+              60,
+              30
+            ],
+            "effective_pct": 18,
+            "via_cycle": false
+          },
+          {
+            "path_entity_ids": [
+              "ent_elena",
+              "ent_apex_trust",
+              "ent_target"
+            ],
+            "path_labels": [
+              "Elena Vance",
+              "Apex Family Trust",
+              "Meridian Global Logistics Holdings LLC"
+            ],
+            "edge_pcts": [
+              100,
+              8
+            ],
+            "effective_pct": 8,
+            "via_cycle": false
+          }
+        ]
+      },
+      {
+        "entity_id": "ent_marcus",
+        "name": "Marcus Sterling",
+        "kind": "natural_person",
+        "direct_pct": 22.5,
+        "indirect_pct": 0,
+        "total_effective_pct": 22.5,
+        "is_ubo": false,
+        "is_control_prong": true,
+        "control_role": "Managing Member & CEO",
+        "paths": [
+          {
+            "path_entity_ids": [
+              "ent_marcus",
+              "ent_target"
+            ],
+            "path_labels": [
+              "Marcus Sterling",
+              "Meridian Global Logistics Holdings LLC"
+            ],
+            "edge_pcts": [
+              22.5
+            ],
+            "effective_pct": 22.5,
+            "via_cycle": false
+          }
+        ]
+      },
+      {
+        "entity_id": "ent_j_chen",
+        "name": "J. Chen",
+        "kind": "natural_person",
+        "direct_pct": 14,
+        "indirect_pct": 0,
+        "total_effective_pct": 14,
+        "is_ubo": false,
+        "is_control_prong": false,
+        "paths": [
+          {
+            "path_entity_ids": [
+              "ent_j_chen",
+              "ent_target"
+            ],
+            "path_labels": [
+              "J. Chen",
+              "Meridian Global Logistics Holdings LLC"
+            ],
+            "edge_pcts": [
+              14
+            ],
+            "effective_pct": 14,
+            "via_cycle": false
+          }
+        ]
+      },
+      {
+        "entity_id": "ent_james_chen",
+        "name": "James Chen",
+        "kind": "natural_person",
+        "direct_pct": 12.5,
+        "indirect_pct": 0,
+        "total_effective_pct": 12.5,
+        "is_ubo": false,
+        "is_control_prong": false,
+        "paths": [
+          {
+            "path_entity_ids": [
+              "ent_james_chen",
+              "ent_target"
+            ],
+            "path_labels": [
+              "James Chen",
+              "Meridian Global Logistics Holdings LLC"
+            ],
+            "edge_pcts": [
+              12.5
+            ],
+            "effective_pct": 12.5,
+            "via_cycle": false
+          }
+        ]
+      },
+      {
+        "entity_id": "ent_okafor",
+        "name": "David K. Okafor",
+        "kind": "natural_person",
+        "direct_pct": 3.5,
+        "indirect_pct": 0,
+        "total_effective_pct": 3.5,
+        "is_ubo": false,
+        "is_control_prong": false,
+        "paths": [
+          {
+            "path_entity_ids": [
+              "ent_okafor",
+              "ent_target"
+            ],
+            "path_labels": [
+              "David K. Okafor",
+              "Meridian Global Logistics Holdings LLC"
+            ],
+            "edge_pcts": [
+              3.5
+            ],
+            "effective_pct": 3.5,
+            "via_cycle": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "case_id": "HELIOS-2024-009",
+    "target_company": "Helios Semiconductor Ventures Inc.",
+    "target_entity_id": "h_target",
+    "jurisdiction": "Delaware / Taiwan · Cross-Border KYB",
+    "filing_bundle_label": "2 Filings · 2 Key Pages · Cross-Shareholding Structure",
+    "created_at": "2026-11-26T10:05:00Z",
+    "decision": "auto_cleared",
+    "ubo_threshold_pct": 25,
+    "max_mismerge_rate": 0.01,
+    "conformal_tau": 0.145,
+    "available_snapshots": [
+      "2024-08 (Series B Current)"
+    ],
+    "active_snapshot": "2024-08 (Series B Current)",
+    "tags": [
+      "Circular Holding (Leontief)",
+      "Auto-Cleared STP",
+      "Cross-Border"
+    ],
+    "documents": [
+      {
+        "doc_id": "doc_helios_chart",
+        "filename": "Helios_Group_Ownership_Registry_2024.pdf",
+        "doc_type": "registry_extract",
+        "filing_date": "2024-08-11",
+        "sha256_short": "f20b9e51",
+        "superseded_by": null,
+        "pages": [
+          {
+            "page_id": "helios_p1",
+            "doc_id": "doc_helios_chart",
+            "page_number": 1,
+            "total_pages_in_doc": 2,
+            "title": "Operating Entity & Intermediate Cross-Holding Register",
+            "filing_date": "2024-08-11",
+            "scan_quality": "clean",
+            "skew_deg": 0.2,
+            "image_url": null,
+            "facsimile_template_id": "helios_p1",
+            "bboxes": [
+              {
+                "bbox_id": "bb_h_opco",
+                "doc_id": "doc_helios_chart",
+                "page_id": "helios_p1",
+                "page_number": 1,
+                "bbox": [
+                  0.08,
+                  0.27,
+                  0.91,
+                  0.48
+                ],
+                "label": "Helios Target Cap Table (Alpha 40% / Beta 35% / Vanguard 25%)",
+                "ocr_text": "Alpha Holdings 40.0% | Beta Capital 35.0% | Vanguard Ridge IV 25.0%",
+                "ocr_confidence": 0.99,
+                "status": "verified",
+                "linked_edge_ids": [
+                  "he_alpha_target",
+                  "he_beta_target",
+                  "he_vanguard_target"
+                ]
+              },
+              {
+                "bbox_id": "bb_h_cycle",
+                "doc_id": "doc_helios_chart",
+                "page_id": "helios_p1",
+                "page_number": 1,
+                "bbox": [
+                  0.08,
+                  0.56,
+                  0.91,
+                  0.77
+                ],
+                "label": "Reciprocal Cross-Holding Clause (Alpha <-> Beta)",
+                "ocr_text": "Alpha owns 20.0% of Beta; Beta owns 10.0% of Alpha. Lin/Sato hold residual stakes.",
+                "ocr_confidence": 0.98,
+                "status": "verified",
+                "linked_edge_ids": [
+                  "he_alpha_beta",
+                  "he_beta_alpha"
+                ]
+              }
+            ]
+          },
+          {
+            "page_id": "helios_p2",
+            "doc_id": "doc_helios_chart",
+            "page_number": 2,
+            "total_pages_in_doc": 2,
+            "title": "Natural Person Beneficial Registers (Alpha & Beta)",
+            "filing_date": "2024-08-11",
+            "scan_quality": "medium_scan",
+            "skew_deg": -0.3,
+            "image_url": null,
+            "facsimile_template_id": "helios_p2",
+            "bboxes": [
+              {
+                "bbox_id": "bb_h_lin",
+                "doc_id": "doc_helios_chart",
+                "page_id": "helios_p2",
+                "page_number": 2,
+                "bbox": [
+                  0.08,
+                  0.29,
+                  0.91,
+                  0.45
+                ],
+                "label": "Dr. Wei-Chun Lin (65% Alpha, 15% Beta)",
+                "ocr_text": "Dr. Wei-Chun Lin (Chairman): 65.0% Helios Alpha, 15.0% Helios Beta",
+                "ocr_confidence": 0.98,
+                "status": "verified",
+                "linked_edge_ids": [
+                  "he_lin_alpha",
+                  "he_lin_beta"
+                ]
+              },
+              {
+                "bbox_id": "bb_h_sato",
+                "doc_id": "doc_helios_chart",
+                "page_id": "helios_p2",
+                "page_number": 2,
+                "bbox": [
+                  0.08,
+                  0.52,
+                  0.91,
+                  0.68
+                ],
+                "label": "Kenji Sato (25% Alpha, 65% Beta)",
+                "ocr_text": "Kenji Sato (Director): 25.0% Helios Alpha, 65.0% Helios Beta",
+                "ocr_confidence": 0.98,
+                "status": "verified",
+                "linked_edge_ids": [
+                  "he_sato_alpha",
+                  "he_sato_beta"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "entities": [
+      {
+        "entity_id": "h_lin",
+        "name": "Dr. Wei-Chun Lin",
+        "kind": "natural_person",
+        "jurisdiction": "Taiwan",
+        "is_control_prong": true,
+        "control_role": "Founder & Chairman",
+        "tier": 0
+      },
+      {
+        "entity_id": "h_sato",
+        "name": "Kenji Sato",
+        "kind": "natural_person",
+        "jurisdiction": "Japan",
+        "tier": 0
+      },
+      {
+        "entity_id": "h_holdco_a",
+        "name": "Helios Alpha Holdings Ltd",
+        "kind": "corporate",
+        "jurisdiction": "BVI",
+        "tier": 1
+      },
+      {
+        "entity_id": "h_holdco_b",
+        "name": "Helios Beta Capital Ltd",
+        "kind": "corporate",
+        "jurisdiction": "Singapore",
+        "tier": 1
+      },
+      {
+        "entity_id": "h_vanguard",
+        "name": "Vanguard Ridge Ventures IV",
+        "kind": "corporate",
+        "jurisdiction": "Delaware, USA",
+        "tier": 1
+      },
+      {
+        "entity_id": "h_target",
+        "name": "Helios Semiconductor Ventures Inc.",
+        "kind": "target",
+        "jurisdiction": "Delaware, USA",
+        "registry_id": "DE-8834120",
+        "tier": 2
+      }
+    ],
+    "edges": [
+      {
+        "edge_id": "he_lin_alpha",
+        "source_id": "h_lin",
+        "target_id": "h_holdco_a",
+        "pct": 65,
+        "share_class": "Common",
+        "effective_date": "2024-08-11",
+        "is_active": true,
+        "status": "verified",
+        "confidence": 0.98,
+        "risk_score": 0.03,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_helios_chart",
+            "page_id": "helios_p2",
+            "page_number": 2,
+            "bbox_id": "bb_h_lin",
+            "bbox": [
+              0.08,
+              0.29,
+              0.91,
+              0.45
+            ],
+            "snippet": "Dr. Wei-Chun Lin: 65.0% of Helios Alpha Holdings Ltd"
+          }
+        ]
+      },
+      {
+        "edge_id": "he_lin_beta",
+        "source_id": "h_lin",
+        "target_id": "h_holdco_b",
+        "pct": 15,
+        "share_class": "Common",
+        "effective_date": "2024-08-11",
+        "is_active": true,
+        "status": "verified",
+        "confidence": 0.98,
+        "risk_score": 0.04,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_helios_chart",
+            "page_id": "helios_p2",
+            "page_number": 2,
+            "bbox_id": "bb_h_lin",
+            "bbox": [
+              0.08,
+              0.29,
+              0.91,
+              0.45
+            ],
+            "snippet": "Dr. Wei-Chun Lin: 15.0% of Helios Beta Capital Ltd"
+          }
+        ]
+      },
+      {
+        "edge_id": "he_sato_alpha",
+        "source_id": "h_sato",
+        "target_id": "h_holdco_a",
+        "pct": 25,
+        "share_class": "Common",
+        "effective_date": "2024-08-11",
+        "is_active": true,
+        "status": "verified",
+        "confidence": 0.98,
+        "risk_score": 0.04,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_helios_chart",
+            "page_id": "helios_p2",
+            "page_number": 2,
+            "bbox_id": "bb_h_sato",
+            "bbox": [
+              0.08,
+              0.52,
+              0.91,
+              0.68
+            ],
+            "snippet": "Kenji Sato: 25.0% of Helios Alpha Holdings Ltd"
+          }
+        ]
+      },
+      {
+        "edge_id": "he_sato_beta",
+        "source_id": "h_sato",
+        "target_id": "h_holdco_b",
+        "pct": 65,
+        "share_class": "Common",
+        "effective_date": "2024-08-11",
+        "is_active": true,
+        "status": "verified",
+        "confidence": 0.98,
+        "risk_score": 0.03,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_helios_chart",
+            "page_id": "helios_p2",
+            "page_number": 2,
+            "bbox_id": "bb_h_sato",
+            "bbox": [
+              0.08,
+              0.52,
+              0.91,
+              0.68
+            ],
+            "snippet": "Kenji Sato: 65.0% of Helios Beta Capital Ltd"
+          }
+        ]
+      },
+      {
+        "edge_id": "he_alpha_beta",
+        "source_id": "h_holdco_a",
+        "target_id": "h_holdco_b",
+        "pct": 20,
+        "share_class": "Cross-Holding",
+        "effective_date": "2024-08-11",
+        "is_active": true,
+        "status": "verified",
+        "confidence": 0.98,
+        "risk_score": 0.05,
+        "is_cycle_edge": true,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_helios_chart",
+            "page_id": "helios_p1",
+            "page_number": 1,
+            "bbox_id": "bb_h_cycle",
+            "bbox": [
+              0.08,
+              0.56,
+              0.91,
+              0.77
+            ],
+            "snippet": "Cross-holding: Helios Alpha owns 20.0% of Helios Beta"
+          }
+        ]
+      },
+      {
+        "edge_id": "he_beta_alpha",
+        "source_id": "h_holdco_b",
+        "target_id": "h_holdco_a",
+        "pct": 10,
+        "share_class": "Cross-Holding",
+        "effective_date": "2024-08-11",
+        "is_active": true,
+        "status": "verified",
+        "confidence": 0.98,
+        "risk_score": 0.05,
+        "is_cycle_edge": true,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_helios_chart",
+            "page_id": "helios_p1",
+            "page_number": 1,
+            "bbox_id": "bb_h_cycle",
+            "bbox": [
+              0.08,
+              0.56,
+              0.91,
+              0.77
+            ],
+            "snippet": "Cross-holding: Helios Beta owns 10.0% of Helios Alpha"
+          }
+        ]
+      },
+      {
+        "edge_id": "he_alpha_target",
+        "source_id": "h_holdco_a",
+        "target_id": "h_target",
+        "pct": 40,
+        "share_class": "Series B",
+        "effective_date": "2024-08-11",
+        "is_active": true,
+        "status": "verified",
+        "confidence": 0.99,
+        "risk_score": 0.02,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_helios_chart",
+            "page_id": "helios_p1",
+            "page_number": 1,
+            "bbox_id": "bb_h_opco",
+            "bbox": [
+              0.08,
+              0.27,
+              0.91,
+              0.48
+            ],
+            "snippet": "Helios Alpha Holdings Ltd: 40.00% of Helios Semiconductor"
+          }
+        ]
+      },
+      {
+        "edge_id": "he_beta_target",
+        "source_id": "h_holdco_b",
+        "target_id": "h_target",
+        "pct": 35,
+        "share_class": "Series B",
+        "effective_date": "2024-08-11",
+        "is_active": true,
+        "status": "verified",
+        "confidence": 0.99,
+        "risk_score": 0.02,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_helios_chart",
+            "page_id": "helios_p1",
+            "page_number": 1,
+            "bbox_id": "bb_h_opco",
+            "bbox": [
+              0.08,
+              0.27,
+              0.91,
+              0.48
+            ],
+            "snippet": "Helios Beta Capital Ltd: 35.00% of Helios Semiconductor"
+          }
+        ]
+      },
+      {
+        "edge_id": "he_vanguard_target",
+        "source_id": "h_vanguard",
+        "target_id": "h_target",
+        "pct": 25,
+        "share_class": "Series B Preferred",
+        "effective_date": "2024-08-11",
+        "is_active": true,
+        "status": "verified",
+        "confidence": 0.99,
+        "risk_score": 0.03,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_helios_chart",
+            "page_id": "helios_p1",
+            "page_number": 1,
+            "bbox_id": "bb_h_opco",
+            "bbox": [
+              0.08,
+              0.27,
+              0.91,
+              0.48
+            ],
+            "snippet": "Vanguard Ridge Ventures IV: 25.00% (institutional fund, exempt LP < 10% each)"
+          }
+        ]
+      }
+    ],
+    "crops": [],
+    "verifier_checks": [
+      {
+        "check_id": "h_chk_cycle",
+        "category": "cycle_leontief",
+        "title": "Circular Shareholding Resolved via Leontief Inverse",
+        "status": "pass",
+        "detail": "Alpha <-> Beta cross-holding (20% / 10%, det(I-M) = 0.98) converged analytically. Both Dr. Lin (37.14%) and Kenji Sato (37.86%) verified >= 25%.",
+        "formula": "Lin 37.14% + Sato 37.86% + Vanguard 25.00% = 100.00%",
+        "linked_page_id": "helios_p1",
+        "linked_bbox_id": "bb_h_cycle"
+      },
+      {
+        "check_id": "h_chk_cons",
+        "category": "conservation",
+        "title": "Multi-Entity Conservation Verified (3/3 Entities = 100%)",
+        "status": "pass",
+        "detail": "Target (100%), Alpha Holdings (65+25+10=100%), and Beta Capital (15+65+20=100%) all conserve equity.",
+        "linked_page_id": "helios_p1",
+        "linked_bbox_id": "bb_h_opco"
+      },
+      {
+        "check_id": "h_chk_ground",
+        "category": "evidence_grounding",
+        "title": "Zero-Risk Conformal Clearance (STP)",
+        "status": "pass",
+        "detail": "Max edge risk = 0.05 <= Conformal tau 0.145. Eligible for Straight-Through Processing (STP).",
+        "linked_page_id": "helios_p2",
+        "linked_bbox_id": "bb_h_lin"
+      }
+    ],
+    "agent_trace": [
+      {
+        "step_index": 1,
+        "tool_name": "ppocr_v4_scan",
+        "title": "Fine-tuned PP-OCRv4 Rec Scan (2 pages)",
+        "latency_ms": 210,
+        "status": "ok",
+        "summary": "High-contrast scans, mean CTC confidence 0.985. Zero low-margin numeric triggers.",
+        "payload_preview": "mean_conf=0.985, flagged_cells=0",
+        "linked_page_id": "helios_p1",
+        "linked_bbox_id": "bb_h_opco"
+      },
+      {
+        "step_index": 2,
+        "tool_name": "vlm_extract_graph",
+        "title": "Qwen2.5-VL-7B Grounded Graph Extraction",
+        "latency_ms": 910,
+        "status": "ok",
+        "summary": "Extracted 9 edges across 6 entities, explicitly tagging reciprocal Alpha <-> Beta cross-holding.",
+        "payload_preview": "entities=6, edges=9, cycle_edges=2",
+        "linked_page_id": "helios_p1",
+        "linked_bbox_id": "bb_h_cycle"
+      },
+      {
+        "step_index": 3,
+        "tool_name": "leontief_ubo_solve",
+        "title": "Closed-Form Leontief Solver E = D(I - M)^(-1)",
+        "latency_ms": 6,
+        "status": "ok",
+        "summary": "Solved cyclic propagation: Wei-Chun Lin = 37.14% (UBO), Kenji Sato = 37.86% (UBO). Exact 100.00% conservation.",
+        "payload_preview": "det(I-M)=0.98, Lin=37.14%, Sato=37.86%, Vanguard=25.00%",
+        "linked_page_id": "helios_p2",
+        "linked_bbox_id": "bb_h_lin"
+      },
+      {
+        "step_index": 4,
+        "tool_name": "conformal_risk_gate",
+        "title": "Conformal Risk Gate — AUTO-CLEARED (STP)",
+        "latency_ms": 5,
+        "status": "ok",
+        "summary": "All 9 edges below tau=0.145 (alpha <= 1.0%). Zero analyst touch required.",
+        "payload_preview": "decision=\"auto_cleared\", max_risk=0.05, tau=0.145",
+        "linked_page_id": "helios_p1",
+        "linked_bbox_id": "bb_h_opco"
+      }
+    ],
+    "hitl_queue": [],
+    "cycle_math": {
+      "has_cycle": true,
+      "cycle_entities": [
+        "Helios Alpha Holdings Ltd",
+        "Helios Beta Capital Ltd"
+      ],
+      "matrix_m_latex": "E = D(I - M)^{-1}",
+      "inverse_entries": [
+        {
+          "from": "Helios Alpha Holdings Ltd",
+          "to": "Helios Alpha Holdings Ltd",
+          "multiplier": 1.0204
+        },
+        {
+          "from": "Helios Alpha Holdings Ltd",
+          "to": "Helios Beta Capital Ltd",
+          "multiplier": 0.2041
+        },
+        {
+          "from": "Helios Beta Capital Ltd",
+          "to": "Helios Alpha Holdings Ltd",
+          "multiplier": 0.102
+        },
+        {
+          "from": "Helios Beta Capital Ltd",
+          "to": "Helios Beta Capital Ltd",
+          "multiplier": 1.0204
+        }
+      ],
+      "explanation": "Detected cross-shareholding loop between Helios Alpha Holdings Ltd ⇄ Helios Beta Capital Ltd. Closed-form Leontief inverse resolves infinite series convergence without double-counting."
+    },
+    "ubos": [
+      {
+        "entity_id": "h_sato",
+        "name": "Kenji Sato",
+        "kind": "natural_person",
+        "direct_pct": 0,
+        "indirect_pct": 37.86,
+        "total_effective_pct": 37.86,
+        "is_ubo": true,
+        "is_control_prong": false,
+        "paths": [
+          {
+            "path_entity_ids": [
+              "h_sato",
+              "h_holdco_a",
+              "h_holdco_b",
+              "h_target"
+            ],
+            "path_labels": [
+              "Kenji Sato",
+              "Helios Alpha Holdings Ltd",
+              "Helios Beta Capital Ltd",
+              "Helios Semiconductor Ventures Inc."
+            ],
+            "edge_pcts": [
+              25,
+              20,
+              35
+            ],
+            "effective_pct": 1.75,
+            "via_cycle": true
+          },
+          {
+            "path_entity_ids": [
+              "h_sato",
+              "h_holdco_a",
+              "h_target"
+            ],
+            "path_labels": [
+              "Kenji Sato",
+              "Helios Alpha Holdings Ltd",
+              "Helios Semiconductor Ventures Inc."
+            ],
+            "edge_pcts": [
+              25,
+              40
+            ],
+            "effective_pct": 10,
+            "via_cycle": false
+          },
+          {
+            "path_entity_ids": [
+              "h_sato",
+              "h_holdco_b",
+              "h_holdco_a",
+              "h_target"
+            ],
+            "path_labels": [
+              "Kenji Sato",
+              "Helios Beta Capital Ltd",
+              "Helios Alpha Holdings Ltd",
+              "Helios Semiconductor Ventures Inc."
+            ],
+            "edge_pcts": [
+              65,
+              10,
+              40
+            ],
+            "effective_pct": 2.6,
+            "via_cycle": true
+          },
+          {
+            "path_entity_ids": [
+              "h_sato",
+              "h_holdco_b",
+              "h_target"
+            ],
+            "path_labels": [
+              "Kenji Sato",
+              "Helios Beta Capital Ltd",
+              "Helios Semiconductor Ventures Inc."
+            ],
+            "edge_pcts": [
+              65,
+              35
+            ],
+            "effective_pct": 22.75,
+            "via_cycle": false
+          }
+        ]
+      },
+      {
+        "entity_id": "h_lin",
+        "name": "Dr. Wei-Chun Lin",
+        "kind": "natural_person",
+        "direct_pct": 0,
+        "indirect_pct": 37.14,
+        "total_effective_pct": 37.14,
+        "is_ubo": true,
+        "is_control_prong": true,
+        "control_role": "Founder & Chairman",
+        "paths": [
+          {
+            "path_entity_ids": [
+              "h_lin",
+              "h_holdco_a",
+              "h_holdco_b",
+              "h_target"
+            ],
+            "path_labels": [
+              "Dr. Wei-Chun Lin",
+              "Helios Alpha Holdings Ltd",
+              "Helios Beta Capital Ltd",
+              "Helios Semiconductor Ventures Inc."
+            ],
+            "edge_pcts": [
+              65,
+              20,
+              35
+            ],
+            "effective_pct": 4.55,
+            "via_cycle": true
+          },
+          {
+            "path_entity_ids": [
+              "h_lin",
+              "h_holdco_a",
+              "h_target"
+            ],
+            "path_labels": [
+              "Dr. Wei-Chun Lin",
+              "Helios Alpha Holdings Ltd",
+              "Helios Semiconductor Ventures Inc."
+            ],
+            "edge_pcts": [
+              65,
+              40
+            ],
+            "effective_pct": 26,
+            "via_cycle": false
+          },
+          {
+            "path_entity_ids": [
+              "h_lin",
+              "h_holdco_b",
+              "h_holdco_a",
+              "h_target"
+            ],
+            "path_labels": [
+              "Dr. Wei-Chun Lin",
+              "Helios Beta Capital Ltd",
+              "Helios Alpha Holdings Ltd",
+              "Helios Semiconductor Ventures Inc."
+            ],
+            "edge_pcts": [
+              15,
+              10,
+              40
+            ],
+            "effective_pct": 0.6,
+            "via_cycle": true
+          },
+          {
+            "path_entity_ids": [
+              "h_lin",
+              "h_holdco_b",
+              "h_target"
+            ],
+            "path_labels": [
+              "Dr. Wei-Chun Lin",
+              "Helios Beta Capital Ltd",
+              "Helios Semiconductor Ventures Inc."
+            ],
+            "edge_pcts": [
+              15,
+              35
+            ],
+            "effective_pct": 5.25,
+            "via_cycle": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "case_id": "CRESTVIEW-2024-014",
+    "target_company": "Crestview Capital Partners LP",
+    "target_entity_id": "c_target",
+    "jurisdiction": "UK Companies House · PSC + SEC",
+    "filing_bundle_label": "2 Filings · 2 Key Pages · Denominator Trap & Fax Abstention",
+    "created_at": "2026-11-26T11:20:00Z",
+    "decision": "surgical_review",
+    "ubo_threshold_pct": 25,
+    "max_mismerge_rate": 0.01,
+    "conformal_tau": 0.145,
+    "available_snapshots": [
+      "2024-10 (Current)"
+    ],
+    "active_snapshot": "2024-10 (Current)",
+    "tags": [
+      "Authorized vs Issued Trap",
+      "ESOP Footnote",
+      "Calibrated Abstention"
+    ],
+    "documents": [
+      {
+        "doc_id": "doc_crest_psc",
+        "filename": "UKCH_Confirmation_Statement_Crestview_2024.pdf",
+        "doc_type": "registry_extract",
+        "filing_date": "2024-10-03",
+        "sha256_short": "c8821d0f",
+        "superseded_by": null,
+        "pages": [
+          {
+            "page_id": "crest_p1",
+            "doc_id": "doc_crest_psc",
+            "page_number": 1,
+            "total_pages_in_doc": 2,
+            "title": "Statement of Capital — Authorized vs Issued Trap",
+            "filing_date": "2024-10-03",
+            "scan_quality": "degraded_scan",
+            "skew_deg": -1.2,
+            "image_url": null,
+            "facsimile_template_id": "crest_p1",
+            "bboxes": [
+              {
+                "bbox_id": "bb_c_denom",
+                "doc_id": "doc_crest_psc",
+                "page_id": "crest_p1",
+                "page_number": 1,
+                "bbox": [
+                  0.08,
+                  0.24,
+                  0.91,
+                  0.35
+                ],
+                "label": "Denominator Guard: 2,000,000 Issued (NOT 10,000,000 Auth)",
+                "ocr_text": "Authorized: 10,000,000 | Issued & Outstanding: 2,000,000 (+18% Unallocated ESOP)",
+                "ocr_confidence": 0.97,
+                "status": "verified",
+                "linked_edge_ids": [
+                  "ce_claire_target",
+                  "ce_robert_target"
+                ]
+              },
+              {
+                "bbox_id": "bb_c_claire",
+                "doc_id": "doc_crest_psc",
+                "page_id": "crest_p1",
+                "page_number": 1,
+                "bbox": [
+                  0.08,
+                  0.41,
+                  0.91,
+                  0.49
+                ],
+                "label": "Claire Ashford · 840,000 sh (42.00% Issued)",
+                "ocr_text": "Claire Ashford | 840,000 Ordinary Shares | 42.00% of Issued",
+                "ocr_confidence": 0.96,
+                "status": "verified",
+                "linked_edge_ids": [
+                  "ce_claire_target"
+                ]
+              },
+              {
+                "bbox_id": "bb_c_robert",
+                "doc_id": "doc_crest_psc",
+                "page_id": "crest_p1",
+                "page_number": 1,
+                "bbox": [
+                  0.08,
+                  0.5,
+                  0.91,
+                  0.58
+                ],
+                "label": "Robert H. Patel · 640,000 sh (32.00% Issued)",
+                "ocr_text": "Robert H. Patel | 640,000 Ordinary Shares | 32.00% of Issued",
+                "ocr_confidence": 0.95,
+                "status": "verified",
+                "linked_edge_ids": [
+                  "ce_robert_target"
+                ]
+              },
+              {
+                "bbox_id": "bb_c_blurry_fax",
+                "doc_id": "doc_crest_psc",
+                "page_id": "crest_p1",
+                "page_number": 1,
+                "bbox": [
+                  0.08,
+                  0.59,
+                  0.91,
+                  0.68
+                ],
+                "label": "Severely Blurred Fax Row [ABSTAINED -> HITL]",
+                "ocr_text": "Thames Nominees Ltd | 160,000 or 180,000 sh? (CTC entropy 0.61)",
+                "ocr_confidence": 0.54,
+                "status": "needs_review",
+                "linked_edge_ids": [
+                  "ce_thames_target"
+                ],
+                "linked_crop_id": "crop_crest_fax",
+                "note": "Even at 300 DPI, fax bleed obscures middle digit. Policy abstained instead of fabricating to force 100%."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "entities": [
+      {
+        "entity_id": "c_claire",
+        "name": "Claire Ashford",
+        "kind": "natural_person",
+        "jurisdiction": "UK",
+        "is_control_prong": true,
+        "control_role": "Managing Partner",
+        "tier": 0
+      },
+      {
+        "entity_id": "c_robert",
+        "name": "Robert H. Patel",
+        "kind": "natural_person",
+        "jurisdiction": "UK",
+        "tier": 0
+      },
+      {
+        "entity_id": "c_thames",
+        "name": "Thames Nominees Ltd",
+        "kind": "corporate",
+        "jurisdiction": "UK",
+        "tier": 1
+      },
+      {
+        "entity_id": "c_esop",
+        "name": "Unallocated ESOP Reserve",
+        "kind": "trust",
+        "jurisdiction": "UK",
+        "tier": 1
+      },
+      {
+        "entity_id": "c_target",
+        "name": "Crestview Capital Partners LP",
+        "kind": "target",
+        "jurisdiction": "United Kingdom",
+        "registry_id": "UK-OC441902",
+        "tier": 2
+      }
+    ],
+    "edges": [
+      {
+        "edge_id": "ce_claire_target",
+        "source_id": "c_claire",
+        "target_id": "c_target",
+        "pct": 42,
+        "share_class": "Issued Ordinary",
+        "effective_date": "2024-10-03",
+        "is_active": true,
+        "status": "verified",
+        "confidence": 0.96,
+        "risk_score": 0.04,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_crest_psc",
+            "page_id": "crest_p1",
+            "page_number": 1,
+            "bbox_id": "bb_c_claire",
+            "bbox": [
+              0.08,
+              0.41,
+              0.91,
+              0.49
+            ],
+            "snippet": "Claire Ashford: 840,000 / 2,000,000 Issued = 42.00%"
+          }
+        ]
+      },
+      {
+        "edge_id": "ce_robert_target",
+        "source_id": "c_robert",
+        "target_id": "c_target",
+        "pct": 32,
+        "share_class": "Issued Ordinary",
+        "effective_date": "2024-10-03",
+        "is_active": true,
+        "status": "verified",
+        "confidence": 0.95,
+        "risk_score": 0.05,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_crest_psc",
+            "page_id": "crest_p1",
+            "page_number": 1,
+            "bbox_id": "bb_c_robert",
+            "bbox": [
+              0.08,
+              0.5,
+              0.91,
+              0.58
+            ],
+            "snippet": "Robert H. Patel: 640,000 / 2,000,000 Issued = 32.00%"
+          }
+        ]
+      },
+      {
+        "edge_id": "ce_esop_target",
+        "source_id": "c_esop",
+        "target_id": "c_target",
+        "pct": 18,
+        "share_class": "ESOP Reserve (Footnote 1)",
+        "effective_date": "2024-10-03",
+        "is_active": true,
+        "status": "verified",
+        "confidence": 0.96,
+        "risk_score": 0.06,
+        "footnote_ref": "Footnote (1)",
+        "evidence_refs": [
+          {
+            "doc_id": "doc_crest_psc",
+            "page_id": "crest_p1",
+            "page_number": 1,
+            "bbox_id": "bb_c_denom",
+            "bbox": [
+              0.08,
+              0.24,
+              0.91,
+              0.35
+            ],
+            "snippet": "Footnote (1): 360,000 shares (18.0%) reserved for unallocated ESOP pool."
+          }
+        ]
+      },
+      {
+        "edge_id": "ce_thames_target",
+        "source_id": "c_thames",
+        "target_id": "c_target",
+        "pct": 8,
+        "share_class": "Issued Ordinary (Unverified Digit)",
+        "effective_date": "2024-10-03",
+        "is_active": true,
+        "status": "needs_review",
+        "confidence": 0.54,
+        "risk_score": 0.39,
+        "evidence_refs": [
+          {
+            "doc_id": "doc_crest_psc",
+            "page_id": "crest_p1",
+            "page_number": 1,
+            "bbox_id": "bb_c_blurry_fax",
+            "bbox": [
+              0.08,
+              0.59,
+              0.91,
+              0.68
+            ],
+            "snippet": "Thames Nominees Ltd: blurred share count 160,000 (8.0%) vs 180,000 (9.0%)"
+          }
+        ]
+      }
+    ],
+    "crops": [
+      {
+        "crop_id": "crop_crest_fax",
+        "doc_id": "doc_crest_psc",
+        "page_id": "crest_p1",
+        "page_number": 1,
+        "bbox": [
+          0.56,
+          0.59,
+          0.9,
+          0.68
+        ],
+        "dpi": 300,
+        "raw_ocr_text": "180,000 (9.0%)",
+        "reinspected_text": "160,000? (8.0% / 9.0%)",
+        "raw_confidence": 0.49,
+        "reinspected_confidence": 0.54,
+        "trigger_reason": "High CTC token entropy (0.61) persisted even after 300 DPI crop due to thermal fax ink bleed.",
+        "ctc_tokens": [
+          {
+            "char": "1",
+            "prob": 0.97,
+            "alt_char": "I",
+            "alt_prob": 0.02
+          },
+          {
+            "char": "6",
+            "prob": 0.52,
+            "alt_char": "8",
+            "alt_prob": 0.44
+          },
+          {
+            "char": "0",
+            "prob": 0.95,
+            "alt_char": "O",
+            "alt_prob": 0.03
+          },
+          {
+            "char": ",",
+            "prob": 0.98,
+            "alt_char": null,
+            "alt_prob": null
+          },
+          {
+            "char": "0",
+            "prob": 0.97,
+            "alt_char": null,
+            "alt_prob": null
+          }
+        ],
+        "resolved_delta_note": "Anti-fabrication safeguard active: despite 160,000 (8.0%) balancing sum to 100%, pixel evidence remains 52% vs 44% ambiguous — escalated for human confirmation."
+      }
+    ],
+    "verifier_checks": [
+      {
+        "check_id": "c_chk_denom",
+        "category": "denominator_class",
+        "title": "Authorized vs Issued Denominator Trap Avoided",
+        "status": "pass",
+        "detail": "Correctly normalized share counts by 2,000,000 Issued & Outstanding shares instead of 10,000,000 Authorized (avoided 5x dilution error that misses both UBOs).",
+        "formula": "Claire: 840k / 2,000k = 42.0% (vs naive 8.4%)",
+        "linked_page_id": "crest_p1",
+        "linked_bbox_id": "bb_c_denom"
+      },
+      {
+        "check_id": "c_chk_abstain",
+        "category": "evidence_grounding",
+        "title": "Anti-Fabrication Abstention Triggered",
+        "status": "warning",
+        "detail": "Thames Nominees row remains visually ambiguous at 300 DPI (p(\"6\")=0.52 vs p(\"8\")=0.44). Refused silent arithmetic back-filling.",
+        "linked_page_id": "crest_p1",
+        "linked_bbox_id": "bb_c_blurry_fax"
+      }
+    ],
+    "agent_trace": [
+      {
+        "step_index": 1,
+        "tool_name": "ppocr_v4_scan",
+        "title": "Fine-tuned PP-OCRv4 Rec Scan (1 faxed page)",
+        "latency_ms": 260,
+        "status": "ok",
+        "summary": "Detected Authorized/Issued header + 3 shareholder rows; flagged row 3 with severe ink-bleed entropy 0.61.",
+        "payload_preview": "flagged=[{row:3, token:\"6/8\", entropy:0.61}]",
+        "linked_page_id": "crest_p1",
+        "linked_bbox_id": "bb_c_blurry_fax"
+      },
+      {
+        "step_index": 2,
+        "tool_name": "vlm_extract_graph",
+        "title": "Qwen2.5-VL-7B Denominator & Footnote Extraction",
+        "latency_ms": 1090,
+        "status": "ok",
+        "summary": "Isolated Issued denominator (2,000,000) and extracted Footnote (1) 18.0% ESOP reserve.",
+        "payload_preview": "denominator=2000000_issued, esop_pct=18.0%",
+        "linked_page_id": "crest_p1",
+        "linked_bbox_id": "bb_c_denom"
+      },
+      {
+        "step_index": 3,
+        "tool_name": "crop_and_inspect",
+        "title": "Active 300 DPI Crop — Residual Visual Ambiguity",
+        "latency_ms": 480,
+        "status": "abstained",
+        "summary": "300 DPI crop did NOT clear confidence margin (0.52 vs 0.44). Policy abstained rather than silently forcing 8.0% to satisfy 100% sum.",
+        "payload_preview": "p(\"6\")=0.52, p(\"8\")=0.44 -> ABSTAIN_FOR_REVIEW",
+        "linked_page_id": "crest_p1",
+        "linked_bbox_id": "bb_c_blurry_fax",
+        "linked_crop_id": "crop_crest_fax"
+      },
+      {
+        "step_index": 4,
+        "tool_name": "conformal_risk_gate",
+        "title": "Conformal Risk Gate — Surgical Confirmation",
+        "latency_ms": 8,
+        "status": "abstained",
+        "summary": "Auto-verified both primary UBOs (Claire 42%, Robert 32%); isolated only Thames Nominees cell for 1-click analyst confirmation.",
+        "payload_preview": "auto_cleared=3/4, hitl_items=1",
+        "linked_page_id": "crest_p1",
+        "linked_bbox_id": "bb_c_blurry_fax"
+      }
+    ],
+    "hitl_queue": [
+      {
+        "item_id": "hitl_crest_fax",
+        "kind": "low_confidence_numeric",
+        "severity": "medium",
+        "title": "Degraded Fax Digit Ambiguity: Thames Nominees Ltd",
+        "summary": "300 DPI crop shows ink bleed on digit 2 of share count (\"160,000\" vs \"180,000\"). Model intentionally refused silent back-fill.",
+        "impact_note": "Does NOT affect primary UBOs (Claire 42.0%, Robert 32.0% already verified), but required for exact 100.00% capital reconciliation.",
+        "status": "open",
+        "linked_edge_id": "ce_thames_target",
+        "linked_crop_id": "crop_crest_fax",
+        "recommended_actions": [
+          {
+            "action": "accept_reinspection",
+            "label": "Confirm 160,000 sh (8.00% — Balances 100%)",
+            "description": "Matches residual share allocation and closes equity conservation.",
+            "variant": "primary",
+            "override_pct": 8
+          },
+          {
+            "action": "override_value",
+            "label": "Override as 180,000 sh (9.00% — Flag Discrepancy)",
+            "description": "Marks 101.0% over-allocation for corporate secretary follow-up.",
+            "variant": "secondary",
+            "override_pct": 9
+          },
+          {
+            "action": "escalate_senior",
+            "label": "Request Clean Share Certificate",
+            "description": "Rejects illegible fax page and sends client RFI.",
+            "variant": "danger"
+          }
+        ]
+      }
+    ],
+    "cycle_math": {
+      "has_cycle": false,
+      "cycle_entities": [],
+      "matrix_m_latex": "E = \\sum_{p \\in \\mathcal{P}} \\prod_{e \\in p} w_e",
+      "inverse_entries": [],
+      "explanation": "Acyclic ownership DAG verified. Exact path-product summation applied."
+    },
+    "ubos": [
+      {
+        "entity_id": "c_claire",
+        "name": "Claire Ashford",
+        "kind": "natural_person",
+        "direct_pct": 42,
+        "indirect_pct": 0,
+        "total_effective_pct": 42,
+        "is_ubo": true,
+        "is_control_prong": true,
+        "control_role": "Managing Partner",
+        "paths": [
+          {
+            "path_entity_ids": [
+              "c_claire",
+              "c_target"
+            ],
+            "path_labels": [
+              "Claire Ashford",
+              "Crestview Capital Partners LP"
+            ],
+            "edge_pcts": [
+              42
+            ],
+            "effective_pct": 42,
+            "via_cycle": false
+          }
+        ]
+      },
+      {
+        "entity_id": "c_robert",
+        "name": "Robert H. Patel",
+        "kind": "natural_person",
+        "direct_pct": 32,
+        "indirect_pct": 0,
+        "total_effective_pct": 32,
+        "is_ubo": true,
+        "is_control_prong": false,
+        "paths": [
+          {
+            "path_entity_ids": [
+              "c_robert",
+              "c_target"
+            ],
+            "path_labels": [
+              "Robert H. Patel",
+              "Crestview Capital Partners LP"
+            ],
+            "edge_pcts": [
+              32
+            ],
+            "effective_pct": 32,
+            "via_cycle": false
+          }
+        ]
+      }
+    ]
+  }
+]

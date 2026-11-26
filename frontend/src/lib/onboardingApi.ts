@@ -1,0 +1,428 @@
+import { API_BASE, ApiError, fetchApiJson, resolveApiUrl } from './apiClient';
+import type {
+  AssuranceDetail,
+  AttestPayload,
+  ClientPortalDetail,
+  DecidePayload,
+  DispositionPayload,
+  DocumentKind,
+  EddPayload,
+  IntakePayload,
+  Investigation,
+  InvestigationMode,
+  MonitoringDetail,
+  MonitoringEventPayload,
+  MonitoringPolicyPayload,
+  MonitoringQueue,
+  MonitoringReviewPayload,
+  OnboardingApplication,
+  OnboardingOverview,
+  PartyDetail,
+  PartyIdentityPayload,
+  RegistryLookupPayload,
+  RegistryReviewPayload,
+  RequestEvidencePayload,
+  RiskPayload,
+  ScreeningProvenance,
+  VisualTranscriptionPayload,
+  WorkItem,
+} from '../types/onboarding';
+
+const enc = (id: string) => encodeURIComponent(id);
+
+export const onboardingApi = {
+  // === Work Queue & Applications ===
+  async getWorkQueue(): Promise<WorkItem[]> {
+    return fetchApiJson<WorkItem[]>('/onboarding/work-queue');
+  },
+
+  async listApplications(): Promise<OnboardingOverview[]> {
+    return fetchApiJson<OnboardingOverview[]>('/onboarding/applications');
+  },
+
+  async getApplication(applicationId: string): Promise<OnboardingApplication> {
+    return fetchApiJson<OnboardingApplication>(`/onboarding/applications/${enc(applicationId)}`);
+  },
+
+  async createApplication(payload: IntakePayload): Promise<OnboardingApplication> {
+    try {
+      return await fetchApiJson<OnboardingApplication>('/onboarding/applications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+    } catch (err) {
+      // Graceful v2.0 compatibility: if backend hasn't enabled business_profile yet (extra_forbidden),
+      // retry cleanly without business_profile so intake always succeeds.
+      if (
+        payload.business_profile &&
+        err instanceof ApiError &&
+        err.status === 422 &&
+        err.message.includes('business_profile')
+      ) {
+        const { business_profile: _omit, ...v20Payload } = payload;
+        return fetchApiJson<OnboardingApplication>('/onboarding/applications', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(v20Payload),
+        });
+      }
+      throw err;
+    }
+  },
+
+  // === Requests, Documents, Attestations, Transcriptions, Decisions ===
+  async createRequest(
+    applicationId: string,
+    payload: RequestEvidencePayload
+  ): Promise<OnboardingApplication> {
+    return fetchApiJson<OnboardingApplication>(
+      `/onboarding/applications/${enc(applicationId)}/requests`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  async uploadDocument(
+    applicationId: string,
+    params: {
+      file: File;
+      kind: DocumentKind;
+      actor: string;
+      expected_version: number;
+      request_id?: string | null;
+    }
+  ): Promise<OnboardingApplication> {
+    const fd = new FormData();
+    fd.append('file', params.file);
+    fd.append('kind', params.kind);
+    fd.append('actor', params.actor);
+    fd.append('expected_version', String(params.expected_version));
+    if (params.request_id) {
+      fd.append('request_id', params.request_id);
+    }
+    return fetchApiJson<OnboardingApplication>(
+      `/onboarding/applications/${enc(applicationId)}/documents`,
+      { method: 'POST', body: fd },
+      15000
+    );
+  },
+
+  async attestCheck(
+    applicationId: string,
+    payload: AttestPayload
+  ): Promise<OnboardingApplication> {
+    return fetchApiJson<OnboardingApplication>(
+      `/onboarding/applications/${enc(applicationId)}/attestations`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  async submitTranscription(
+    applicationId: string,
+    payload: VisualTranscriptionPayload
+  ): Promise<OnboardingApplication> {
+    return fetchApiJson<OnboardingApplication>(
+      `/onboarding/applications/${enc(applicationId)}/authority-transcriptions`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  async submitDecision(
+    applicationId: string,
+    payload: DecidePayload
+  ): Promise<OnboardingApplication> {
+    return fetchApiJson<OnboardingApplication>(
+      `/onboarding/applications/${enc(applicationId)}/decisions`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  // === Autonomous Investigation Agent ===
+  async startInvestigation(
+    applicationId: string,
+    payload: { mode: InvestigationMode; actor: string }
+  ): Promise<Investigation> {
+    return fetchApiJson<Investigation>(
+      `/onboarding/applications/${enc(applicationId)}/investigation`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      },
+      12000
+    );
+  },
+
+  async getInvestigation(applicationId: string, afterStep = 0): Promise<Investigation | null> {
+    try {
+      const qs = afterStep > 0 ? `?after_step=${afterStep}` : '';
+      return await fetchApiJson<Investigation>(
+        `/onboarding/applications/${enc(applicationId)}/investigation${qs}`
+      );
+    } catch {
+      return null;
+    }
+  },
+
+  // === Assurance: Registry, Sanctions, Risk, EDD, Dossier ===
+  async getAssurance(applicationId: string): Promise<AssuranceDetail> {
+    return fetchApiJson<AssuranceDetail>(
+      `/onboarding/applications/${enc(applicationId)}/assurance`
+    );
+  },
+
+  async lookupRegistry(
+    applicationId: string,
+    payload: RegistryLookupPayload
+  ): Promise<AssuranceDetail> {
+    return fetchApiJson<AssuranceDetail>(
+      `/onboarding/applications/${enc(applicationId)}/assurance/registry`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      },
+      25000
+    );
+  },
+
+  async submitRegistryReview(
+    applicationId: string,
+    payload: RegistryReviewPayload
+  ): Promise<AssuranceDetail> {
+    return fetchApiJson<AssuranceDetail>(
+      `/onboarding/applications/${enc(applicationId)}/assurance/registry-reviews`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  async refreshOfacSdn(): Promise<ScreeningProvenance> {
+    return fetchApiJson<ScreeningProvenance>(
+      '/onboarding/sources/ofac-sdn/refresh',
+      { method: 'POST' },
+      60000
+    );
+  },
+
+  async runScreening(
+    applicationId: string,
+    payload: { expected_version: number; actor: string; note: string }
+  ): Promise<AssuranceDetail> {
+    return fetchApiJson<AssuranceDetail>(
+      `/onboarding/applications/${enc(applicationId)}/assurance/screening`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      },
+      20000
+    );
+  },
+
+  async submitDisposition(
+    applicationId: string,
+    payload: DispositionPayload
+  ): Promise<AssuranceDetail> {
+    return fetchApiJson<AssuranceDetail>(
+      `/onboarding/applications/${enc(applicationId)}/assurance/dispositions`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  async submitRisk(
+    applicationId: string,
+    payload: RiskPayload
+  ): Promise<AssuranceDetail> {
+    return fetchApiJson<AssuranceDetail>(
+      `/onboarding/applications/${enc(applicationId)}/assurance/risk`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  async submitEdd(
+    applicationId: string,
+    payload: EddPayload
+  ): Promise<AssuranceDetail> {
+    return fetchApiJson<AssuranceDetail>(
+      `/onboarding/applications/${enc(applicationId)}/assurance/edd`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  async getAssuranceDossier(applicationId: string): Promise<Record<string, unknown>> {
+    return fetchApiJson<Record<string, unknown>>(
+      `/onboarding/applications/${enc(applicationId)}/assurance/dossier`,
+      undefined,
+      15000
+    );
+  },
+
+  // === Party Identities ===
+  async getPartyIdentities(applicationId: string): Promise<PartyDetail> {
+    return fetchApiJson<PartyDetail>(
+      `/onboarding/applications/${enc(applicationId)}/party-identities`
+    );
+  },
+
+  async submitPartyIdentity(
+    applicationId: string,
+    payload: PartyIdentityPayload
+  ): Promise<PartyDetail> {
+    return fetchApiJson<PartyDetail>(
+      `/onboarding/applications/${enc(applicationId)}/party-identities`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  // === Ongoing Monitoring ===
+  async getMonitoring(applicationId: string): Promise<MonitoringDetail> {
+    return fetchApiJson<MonitoringDetail>(
+      `/onboarding/applications/${enc(applicationId)}/monitoring`
+    );
+  },
+
+  async getMonitoringQueue(): Promise<MonitoringQueue> {
+    return fetchApiJson<MonitoringQueue>('/onboarding/monitoring/queue');
+  },
+
+  async setMonitoringPolicy(
+    applicationId: string,
+    payload: MonitoringPolicyPayload
+  ): Promise<MonitoringDetail> {
+    return fetchApiJson<MonitoringDetail>(
+      `/onboarding/applications/${enc(applicationId)}/monitoring/policy`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  async recordMonitoringEvent(
+    applicationId: string,
+    payload: MonitoringEventPayload
+  ): Promise<MonitoringDetail> {
+    return fetchApiJson<MonitoringDetail>(
+      `/onboarding/applications/${enc(applicationId)}/monitoring/events`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  async submitMonitoringReview(
+    applicationId: string,
+    payload: MonitoringReviewPayload
+  ): Promise<MonitoringDetail> {
+    return fetchApiJson<MonitoringDetail>(
+      `/onboarding/applications/${enc(applicationId)}/monitoring/reviews`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  async getClientPortal(applicationId: string): Promise<ClientPortalDetail | null> {
+    try {
+      return await fetchApiJson<ClientPortalDetail>(
+        `/onboarding/applications/${enc(applicationId)}/client-portal`
+      );
+    } catch {
+      return null;
+    }
+  },
+
+  async submitClientPortalDocument(
+    applicationId: string,
+    params: {
+      file: File;
+      kind: 'authorization_letter' | 'registry_extract' | 'identity_record' | 'purpose_statement';
+      expected_version: number;
+      request_id?: string | null;
+      auto_investigate?: boolean;
+    }
+  ): Promise<ClientPortalDetail> {
+    const fd = new FormData();
+    fd.append('file', params.file);
+    fd.append('kind', params.kind);
+    fd.append('expected_version', String(params.expected_version));
+    if (params.request_id) {
+      fd.append('request_id', params.request_id);
+    }
+    if (params.auto_investigate !== undefined) {
+      fd.append('auto_investigate', String(params.auto_investigate));
+    }
+    return fetchApiJson<ClientPortalDetail>(
+      `/onboarding/applications/${enc(applicationId)}/client-portal/submissions`,
+      { method: 'POST', body: fd },
+      15000
+    );
+  },
+
+  // === Examples & Text Previews ===
+  exampleUrl(name: 'expired.txt' | 'procurement-only.txt' | 'valid.txt'): string {
+    return `${API_BASE}/onboarding/examples/${enc(name)}`;
+  },
+
+  async fetchExampleAsFile(
+    name: 'expired.txt' | 'procurement-only.txt' | 'valid.txt'
+  ): Promise<File> {
+    const res = await fetch(this.exampleUrl(name));
+    if (!res.ok) throw new Error(`下载样本 ${name} 失败 (HTTP ${res.status})`);
+    const text = await res.text();
+    return new File([text], name, { type: 'text/plain' });
+  },
+
+  async fetchDocumentText(downloadUrl: string): Promise<string | null> {
+    const url = resolveApiUrl(downloadUrl);
+    if (!url) return null;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      return await res.text();
+    } catch {
+      return null;
+    }
+  },
+};

@@ -1,0 +1,212 @@
+{
+  "benchmark_name": "UBO-Bench v1.0 (Synthetic Adversarial + Public OOD)",
+  "holdout_protocol": "Zero-leakage split grouped by Customer Entity Family AND Document Template Family + Public Real-World OOD Holdout",
+  "synthetic_test_cases": 240,
+  "ood_real_cases": 40,
+  "ood_sources": [
+    "UK Companies House PSC & Confirmation Statement Scans (n=22)",
+    "SEC EDGAR Schedule 13D / 13G & DEF 14A Beneficial Ownership Tables (n=18)"
+  ],
+  "ablation_rows": [
+    {
+      "variant_id": "zero_shot_7b",
+      "name": "Qwen2.5-VL-7B (Zero-Shot)",
+      "stage_tag": "Baseline",
+      "ownership_f1": 0.71,
+      "ubo_recall": 0.74,
+      "evidence_iou_acc": 0.58,
+      "mismerge_rate_pct": 4.8,
+      "stp_rate_at_1pct_cap": 34,
+      "avg_latency_sec": 3.1,
+      "cost_per_1k_cases_usd": 1.9,
+      "data_residency": "On-Prem 16GB"
+    },
+    {
+      "variant_id": "base_ocr_sft",
+      "name": "Base PP-OCRv4 + Qwen2.5-VL-7B LoRA SFT",
+      "stage_tag": "+ SFT",
+      "ownership_f1": 0.79,
+      "ubo_recall": 0.83,
+      "evidence_iou_acc": 0.76,
+      "mismerge_rate_pct": 2.6,
+      "stp_rate_at_1pct_cap": 52,
+      "avg_latency_sec": 3.4,
+      "cost_per_1k_cases_usd": 2.1,
+      "data_residency": "On-Prem 16GB"
+    },
+    {
+      "variant_id": "ft_ocr_sft",
+      "name": "FT PP-OCRv4 (Rec-only) + Qwen2.5-VL-7B SFT",
+      "stage_tag": "+ OCR FT (Isolated)",
+      "ownership_f1": 0.84,
+      "ubo_recall": 0.87,
+      "evidence_iou_acc": 0.82,
+      "mismerge_rate_pct": 1.9,
+      "stp_rate_at_1pct_cap": 59.5,
+      "avg_latency_sec": 3.4,
+      "cost_per_1k_cases_usd": 2.1,
+      "data_residency": "On-Prem 16GB"
+    },
+    {
+      "variant_id": "zoom_verifier",
+      "name": "+ Active 300 DPI Zoom + Symbolic Leontief Verifier",
+      "stage_tag": "+ Neuro-Symbolic",
+      "ownership_f1": 0.89,
+      "ubo_recall": 0.94,
+      "evidence_iou_acc": 0.89,
+      "mismerge_rate_pct": 1.3,
+      "stp_rate_at_1pct_cap": 66,
+      "avg_latency_sec": 4.2,
+      "cost_per_1k_cases_usd": 2.6,
+      "data_residency": "On-Prem 16GB"
+    },
+    {
+      "variant_id": "full_asymmetric_dpo",
+      "name": "VeriUBO Full (+ Asymmetric-Risk DPO + Conformal Gate)",
+      "stage_tag": "Production 7B",
+      "ownership_f1": 0.92,
+      "ubo_recall": 0.97,
+      "evidence_iou_acc": 0.93,
+      "mismerge_rate_pct": 0.82,
+      "stp_rate_at_1pct_cap": 73.5,
+      "avg_latency_sec": 4.3,
+      "cost_per_1k_cases_usd": 2.7,
+      "data_residency": "On-Prem 16GB",
+      "is_highlight": true
+    },
+    {
+      "variant_id": "gpt4o_ref",
+      "name": "GPT-4o (Prompted + Symbolic Verifier Ref)",
+      "stage_tag": "Cloud API Ref",
+      "ownership_f1": 0.88,
+      "ubo_recall": 0.93,
+      "evidence_iou_acc": 0.81,
+      "mismerge_rate_pct": 1.4,
+      "stp_rate_at_1pct_cap": 64.5,
+      "avg_latency_sec": 6.8,
+      "cost_per_1k_cases_usd": 48,
+      "data_residency": "Cloud API"
+    }
+  ],
+  "risk_coverage_curve": [
+    {
+      "mismerge_cap_pct": 0.25,
+      "zero_shot_stp": 14,
+      "ocr_sft_stp": 31,
+      "zoom_verifier_stp": 44,
+      "full_asymmetric_dpo_stp": 55
+    },
+    {
+      "mismerge_cap_pct": 0.5,
+      "zero_shot_stp": 22,
+      "ocr_sft_stp": 41,
+      "zoom_verifier_stp": 55,
+      "full_asymmetric_dpo_stp": 64
+    },
+    {
+      "mismerge_cap_pct": 0.75,
+      "zero_shot_stp": 29,
+      "ocr_sft_stp": 47,
+      "zoom_verifier_stp": 61,
+      "full_asymmetric_dpo_stp": 70
+    },
+    {
+      "mismerge_cap_pct": 1,
+      "zero_shot_stp": 34,
+      "ocr_sft_stp": 52,
+      "zoom_verifier_stp": 66,
+      "full_asymmetric_dpo_stp": 73.5
+    },
+    {
+      "mismerge_cap_pct": 1.5,
+      "zero_shot_stp": 43,
+      "ocr_sft_stp": 60,
+      "zoom_verifier_stp": 73,
+      "full_asymmetric_dpo_stp": 80
+    },
+    {
+      "mismerge_cap_pct": 2,
+      "zero_shot_stp": 51,
+      "ocr_sft_stp": 66,
+      "zoom_verifier_stp": 78,
+      "full_asymmetric_dpo_stp": 85
+    },
+    {
+      "mismerge_cap_pct": 3,
+      "zero_shot_stp": 61,
+      "ocr_sft_stp": 74,
+      "zoom_verifier_stp": 84,
+      "full_asymmetric_dpo_stp": 90
+    }
+  ],
+  "failure_attribution": [
+    {
+      "failure_mode": "OCR 0/O, 1/I & Decimal",
+      "zero_shot": 24,
+      "ocr_sft": 13,
+      "zoom_verifier": 4,
+      "full_system": 2
+    },
+    {
+      "failure_mode": "Cross-Page Row Shift",
+      "zero_shot": 18,
+      "ocr_sft": 10,
+      "zoom_verifier": 4,
+      "full_system": 3
+    },
+    {
+      "failure_mode": "Footnote / Trust Omission",
+      "zero_shot": 16,
+      "ocr_sft": 9,
+      "zoom_verifier": 5,
+      "full_system": 3
+    },
+    {
+      "failure_mode": "Temporal Superseding",
+      "zero_shot": 15,
+      "ocr_sft": 8,
+      "zoom_verifier": 3,
+      "full_system": 1
+    },
+    {
+      "failure_mode": "Homonym False-Merge",
+      "zero_shot": 14,
+      "ocr_sft": 11,
+      "zoom_verifier": 8,
+      "full_system": 2
+    },
+    {
+      "failure_mode": "Silent Fabrication / Ungrounded",
+      "zero_shot": 13,
+      "ocr_sft": 9,
+      "zoom_verifier": 5,
+      "full_system": 1
+    }
+  ],
+  "ood_comparison": [
+    {
+      "split": "UBO-Bench Synthetic Holdout (Unseen Templates)",
+      "cases": 240,
+      "ownership_f1": 0.92,
+      "ubo_recall": 0.97,
+      "mismerge_rate_pct": 0.82,
+      "stp_rate_pct": 73.5
+    },
+    {
+      "split": "Public Real OOD — UK Companies House Scans",
+      "cases": 22,
+      "ownership_f1": 0.87,
+      "ubo_recall": 0.95,
+      "mismerge_rate_pct": 0.91,
+      "stp_rate_pct": 63.6
+    },
+    {
+      "split": "Public Real OOD — SEC EDGAR 13D / DEF 14A",
+      "cases": 18,
+      "ownership_f1": 0.89,
+      "ubo_recall": 0.96,
+      "mismerge_rate_pct": 0.78,
+      "stp_rate_pct": 66.7
+    }
+  ]
+}

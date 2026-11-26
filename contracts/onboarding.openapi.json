@@ -1,0 +1,4435 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "VeriUBO Corporate Customer Due Diligence",
+    "version": "2.1.0"
+  },
+  "paths": {
+    "/api/v1/onboarding/examples/{name}": {
+      "get": {
+        "tags": [
+          "Corporate onboarding"
+        ],
+        "summary": "Example Letter",
+        "description": "Download one synthetic reply for the seeded Meridian application.",
+        "operationId": "example_letter_api_v1_onboarding_examples__name__get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications": {
+      "get": {
+        "tags": [
+          "Corporate onboarding"
+        ],
+        "summary": "Applications",
+        "operationId": "applications_api_v1_onboarding_applications_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Overview"
+                  },
+                  "title": "Response Applications Api V1 Onboarding Applications Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Corporate onboarding"
+        ],
+        "summary": "Intake",
+        "operationId": "intake_api_v1_onboarding_applications_post",
+        "parameters": [
+          {
+            "name": "auto_investigate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Auto Investigate"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Intake"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}": {
+      "get": {
+        "tags": [
+          "Corporate onboarding"
+        ],
+        "summary": "Application",
+        "operationId": "application_api_v1_onboarding_applications__application_id__get",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/requests": {
+      "post": {
+        "tags": [
+          "Corporate onboarding"
+        ],
+        "summary": "Request Evidence",
+        "description": "Create a tracked in-app request. No message is sent externally.",
+        "operationId": "request_evidence_api_v1_onboarding_applications__application_id__requests_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestEvidence"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/documents": {
+      "post": {
+        "tags": [
+          "Corporate onboarding"
+        ],
+        "summary": "Receive",
+        "description": "Attach the newest evidence for a check. Original files remain available by document ID.",
+        "operationId": "receive_api_v1_onboarding_applications__application_id__documents_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_receive_api_v1_onboarding_applications__application_id__documents_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/documents/{document_id}": {
+      "get": {
+        "tags": [
+          "Corporate onboarding"
+        ],
+        "summary": "Original",
+        "operationId": "original_api_v1_onboarding_applications__application_id__documents__document_id__get",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          },
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/authority-transcriptions": {
+      "post": {
+        "tags": [
+          "Corporate onboarding"
+        ],
+        "summary": "Transcribe",
+        "description": "An analyst reads the original scan. The server reruns all mandate rules on the attributed transcription.",
+        "operationId": "transcribe_api_v1_onboarding_applications__application_id__authority_transcriptions_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisualTranscription"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/attestations": {
+      "post": {
+        "tags": [
+          "Corporate onboarding"
+        ],
+        "summary": "Attest",
+        "description": "Record an analyst's evidence-backed check of registry, identity, or purpose.",
+        "operationId": "attest_api_v1_onboarding_applications__application_id__attestations_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Attest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/decisions": {
+      "post": {
+        "tags": [
+          "Corporate onboarding"
+        ],
+        "summary": "Decide",
+        "description": "Record a human decision against this application version and ownership fingerprint.",
+        "operationId": "decide_api_v1_onboarding_applications__application_id__decisions_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Decide"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/investigation": {
+      "post": {
+        "tags": [
+          "Investigation agent"
+        ],
+        "summary": "Launch",
+        "description": "Start or retrieve the one investigation for this case; retry failed planners explicitly.",
+        "operationId": "launch_api_v1_onboarding_applications__application_id__investigation_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Start"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Investigation"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Investigation agent"
+        ],
+        "summary": "Progress",
+        "description": "Poll current status and tool results. after_step limits only the trace array.",
+        "operationId": "progress_api_v1_onboarding_applications__application_id__investigation_get",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          },
+          {
+            "name": "after_step",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "After Step"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Investigation"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/work-queue": {
+      "get": {
+        "tags": [
+          "Corporate due diligence"
+        ],
+        "summary": "Work Queue",
+        "description": "Prioritize open enhanced cases, including approved cases whose evidence has since changed.",
+        "operationId": "work_queue_api_v1_onboarding_work_queue_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WorkItem"
+                  },
+                  "type": "array",
+                  "title": "Response Work Queue Api V1 Onboarding Work Queue Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/assurance": {
+      "get": {
+        "tags": [
+          "Corporate due diligence"
+        ],
+        "summary": "Get Assurance",
+        "operationId": "get_assurance_api_v1_onboarding_applications__application_id__assurance_get",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssuranceDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/assurance/registry": {
+      "post": {
+        "tags": [
+          "Corporate due diligence"
+        ],
+        "summary": "Lookup Registry",
+        "operationId": "lookup_registry_api_v1_onboarding_applications__application_id__assurance_registry_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lookup"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssuranceDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/assurance/registry-reviews": {
+      "post": {
+        "tags": [
+          "Corporate due diligence"
+        ],
+        "summary": "Review Register",
+        "description": "Record a human's direct register check for companies without a suitable LEI.",
+        "operationId": "review_register_api_v1_onboarding_applications__application_id__assurance_registry_reviews_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterReview"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssuranceDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/sources/ofac-sdn/refresh": {
+      "post": {
+        "tags": [
+          "Corporate due diligence"
+        ],
+        "summary": "Refresh Source",
+        "description": "Fetch public SDN records. Subject names stay local. Release a complete snapshot atomically.",
+        "operationId": "refresh_source_api_v1_onboarding_sources_ofac_sdn_refresh_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/assurance/screening": {
+      "post": {
+        "tags": [
+          "Corporate due diligence"
+        ],
+        "summary": "Run Screening",
+        "operationId": "run_screening_api_v1_onboarding_applications__application_id__assurance_screening_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Mutation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssuranceDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/assurance/dispositions": {
+      "post": {
+        "tags": [
+          "Corporate due diligence"
+        ],
+        "summary": "Resolve Name",
+        "operationId": "resolve_name_api_v1_onboarding_applications__application_id__assurance_dispositions_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Disposition"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssuranceDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/assurance/risk": {
+      "post": {
+        "tags": [
+          "Corporate due diligence"
+        ],
+        "summary": "Assess Risk",
+        "operationId": "assess_risk_api_v1_onboarding_applications__application_id__assurance_risk_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Risk"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssuranceDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/assurance/edd": {
+      "post": {
+        "tags": [
+          "Corporate due diligence"
+        ],
+        "summary": "Enhanced Review",
+        "operationId": "enhanced_review_api_v1_onboarding_applications__application_id__assurance_edd_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EDD"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssuranceDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/assurance/dossier": {
+      "get": {
+        "tags": [
+          "Corporate due diligence"
+        ],
+        "summary": "Dossier",
+        "operationId": "dossier_api_v1_onboarding_applications__application_id__assurance_dossier_get",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/monitoring": {
+      "get": {
+        "tags": [
+          "Lifecycle monitoring"
+        ],
+        "summary": "Application Monitoring",
+        "operationId": "application_monitoring_api_v1_onboarding_applications__application_id__monitoring_get",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/monitoring/queue": {
+      "get": {
+        "tags": [
+          "Lifecycle monitoring"
+        ],
+        "summary": "Monitoring Queue",
+        "operationId": "monitoring_queue_api_v1_onboarding_monitoring_queue_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringQueue"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/monitoring/policy": {
+      "post": {
+        "tags": [
+          "Lifecycle monitoring"
+        ],
+        "summary": "Change Policy",
+        "operationId": "change_policy_api_v1_onboarding_applications__application_id__monitoring_policy_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/monitoring/events": {
+      "post": {
+        "tags": [
+          "Lifecycle monitoring"
+        ],
+        "summary": "Receive Change",
+        "description": "Replay a case-scoped delivery without incrementing its version or duplicating work.",
+        "operationId": "receive_change_api_v1_onboarding_applications__application_id__monitoring_events_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/monitoring/reviews": {
+      "post": {
+        "tags": [
+          "Lifecycle monitoring"
+        ],
+        "summary": "Review Item",
+        "operationId": "review_item_api_v1_onboarding_applications__application_id__monitoring_reviews_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/party-identities": {
+      "get": {
+        "tags": [
+          "Party identity"
+        ],
+        "summary": "Get Identities",
+        "operationId": "get_identities_api_v1_onboarding_applications__application_id__party_identities_get",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartyDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Party identity"
+        ],
+        "summary": "Submit",
+        "operationId": "submit_api_v1_onboarding_applications__application_id__party_identities_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Attestation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartyDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/client-portal": {
+      "get": {
+        "tags": [
+          "Client portal"
+        ],
+        "summary": "Client Portal",
+        "operationId": "client_portal_api_v1_onboarding_applications__application_id__client_portal_get",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientPortal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/applications/{application_id}/client-portal/submissions": {
+      "post": {
+        "tags": [
+          "Client portal"
+        ],
+        "summary": "Submit",
+        "operationId": "submit_api_v1_onboarding_applications__application_id__client_portal_submissions_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_submit_api_v1_onboarding_applications__application_id__client_portal_submissions_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientPortal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Alert": {
+        "properties": {
+          "event_key": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Event Key"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ownership_change",
+              "registry_change",
+              "authority_change",
+              "screening_change"
+            ],
+            "title": "Kind"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Source"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          },
+          "alert_id": {
+            "type": "string",
+            "title": "Alert Id"
+          },
+          "received_at": {
+            "type": "string",
+            "title": "Received At"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "resolved"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_key",
+          "kind",
+          "source",
+          "note",
+          "alert_id",
+          "received_at",
+          "status"
+        ],
+        "title": "Alert"
+      },
+      "Application": {
+        "properties": {
+          "application_id": {
+            "type": "string",
+            "title": "Application Id"
+          },
+          "ownership_case_id": {
+            "type": "string",
+            "title": "Ownership Case Id"
+          },
+          "company_name": {
+            "type": "string",
+            "title": "Company Name"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "in_review",
+              "awaiting_evidence",
+              "ready_for_decision",
+              "approved",
+              "rejected",
+              "escalated",
+              "needs_reassessment"
+            ],
+            "title": "State"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blockers"
+          },
+          "policy": {
+            "type": "string",
+            "title": "Policy",
+            "default": "ownership_onboarding_v1"
+          },
+          "source_mode": {
+            "type": "string",
+            "title": "Source Mode",
+            "default": "legacy"
+          },
+          "company_id": {
+            "type": "string",
+            "title": "Company Id"
+          },
+          "registry_jurisdiction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registry Jurisdiction"
+          },
+          "representative_name": {
+            "type": "string",
+            "title": "Representative Name"
+          },
+          "signer_id": {
+            "type": "string",
+            "title": "Signer Id"
+          },
+          "business_purpose": {
+            "type": "string",
+            "title": "Business Purpose"
+          },
+          "business_profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BusinessProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "expected_snapshot": {
+            "type": "string",
+            "title": "Expected Snapshot"
+          },
+          "ownership_fingerprint": {
+            "type": "string",
+            "title": "Ownership Fingerprint"
+          },
+          "checks": {
+            "$ref": "#/components/schemas/Checks"
+          },
+          "next_actions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Next Actions"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/Document"
+            },
+            "type": "array",
+            "title": "Documents"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceRequest"
+            },
+            "type": "array",
+            "title": "Requests"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/Decision"
+            },
+            "type": "array",
+            "title": "Decisions"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "type": "object",
+        "required": [
+          "application_id",
+          "ownership_case_id",
+          "company_name",
+          "state",
+          "version",
+          "blockers",
+          "company_id",
+          "representative_name",
+          "signer_id",
+          "business_purpose",
+          "as_of",
+          "expected_snapshot",
+          "ownership_fingerprint",
+          "checks",
+          "next_actions",
+          "documents",
+          "requests",
+          "decisions",
+          "events"
+        ],
+        "title": "Application"
+      },
+      "AssuranceDetail": {
+        "properties": {
+          "application_id": {
+            "type": "string",
+            "title": "Application Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "source_mode": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "live"
+            ],
+            "title": "Source Mode"
+          },
+          "registry": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Registry"
+          },
+          "subjects": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Subjects"
+          },
+          "screening": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Screening"
+          },
+          "dispositions": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Dispositions"
+          },
+          "risk": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk"
+          },
+          "edd": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edd"
+          },
+          "checks": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Check"
+            },
+            "type": "object",
+            "title": "Checks"
+          },
+          "profile_risk_signals": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileRiskSignal"
+            },
+            "type": "array",
+            "title": "Profile Risk Signals"
+          },
+          "sanctions_ownership_aggregation": {
+            "$ref": "#/components/schemas/OfacAggregation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "application_id",
+          "version",
+          "source_mode",
+          "registry",
+          "subjects",
+          "screening",
+          "dispositions",
+          "risk",
+          "edd",
+          "checks",
+          "profile_risk_signals",
+          "sanctions_ownership_aggregation"
+        ],
+        "title": "AssuranceDetail"
+      },
+      "Attest": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "actor": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Actor"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "registry_extract",
+              "identity_record",
+              "purpose_statement"
+            ],
+            "title": "Kind"
+          },
+          "document_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Document Id"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "inconclusive"
+            ],
+            "title": "Outcome"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "actor",
+          "note",
+          "kind",
+          "document_id",
+          "outcome"
+        ],
+        "title": "Attest"
+      },
+      "Attestation": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "actor": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Actor"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          },
+          "subject_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Subject Id"
+          },
+          "subject_name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Subject Name"
+          },
+          "document_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Document Id"
+          },
+          "verified_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Verified On"
+          },
+          "expires_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Expires On"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "document_review",
+              "provider_receipt",
+              "in_person"
+            ],
+            "title": "Method"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "inconclusive",
+              "mismatch"
+            ],
+            "title": "Outcome"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Source"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "actor",
+          "note",
+          "subject_id",
+          "subject_name",
+          "document_id",
+          "verified_on",
+          "expires_on",
+          "method",
+          "outcome",
+          "source"
+        ],
+        "title": "Attestation"
+      },
+      "Body_receive_api_v1_onboarding_applications__application_id__documents_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "authorization_letter",
+              "registry_extract",
+              "identity_record",
+              "purpose_statement",
+              "risk_memo",
+              "screening_evidence",
+              "edd_memo",
+              "registry_confirmation",
+              "party_identity"
+            ],
+            "title": "Kind"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "auto_investigate": {
+            "type": "boolean",
+            "title": "Auto Investigate",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "kind",
+          "actor",
+          "expected_version"
+        ],
+        "title": "Body_receive_api_v1_onboarding_applications__application_id__documents_post"
+      },
+      "Body_submit_api_v1_onboarding_applications__application_id__client_portal_submissions_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "authorization_letter",
+              "registry_extract",
+              "identity_record",
+              "purpose_statement"
+            ],
+            "title": "Kind"
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "auto_investigate": {
+            "type": "boolean",
+            "title": "Auto Investigate",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "kind",
+          "expected_version"
+        ],
+        "title": "Body_submit_api_v1_onboarding_applications__application_id__client_portal_submissions_post"
+      },
+      "Brief": {
+        "properties": {
+          "application_state": {
+            "type": "string",
+            "title": "Application State"
+          },
+          "application_version": {
+            "type": "integer",
+            "title": "Application Version"
+          },
+          "ownership_fingerprint": {
+            "type": "string",
+            "title": "Ownership Fingerprint"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blockers"
+          },
+          "citations": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Citations"
+          },
+          "open_request_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Open Request Ids"
+          },
+          "review_items": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewItem"
+            },
+            "type": "array",
+            "title": "Review Items"
+          },
+          "human_decision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Human Decision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "application_state",
+          "application_version",
+          "ownership_fingerprint",
+          "summary",
+          "blockers",
+          "citations",
+          "open_request_ids",
+          "review_items"
+        ],
+        "title": "Brief"
+      },
+      "BusinessProfile": {
+        "properties": {
+          "registered_address": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registered Address"
+          },
+          "operating_address": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operating Address"
+          },
+          "expected_countries": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}$"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Countries",
+            "description": "Assigned ISO 3166-1 alpha-2 codes."
+          },
+          "expected_monthly_volume_band": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "under_100k",
+                  "100k_1m",
+                  "1m_10m",
+                  "over_10m"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Monthly Volume Band"
+          },
+          "primary_currencies": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Currencies",
+            "description": "Assigned ISO 4217 codes."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BusinessProfile",
+        "description": "Optional declarations about an applicant's locations and expected transaction activity."
+      },
+      "ChangeInput": {
+        "properties": {
+          "event_key": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Event Key"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ownership_change",
+              "registry_change",
+              "authority_change",
+              "screening_change"
+            ],
+            "title": "Kind"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Source"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_key",
+          "kind",
+          "source",
+          "note"
+        ],
+        "title": "ChangeInput"
+      },
+      "Check": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "needs_review",
+              "needs_evidence"
+            ],
+            "title": "Status"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reason Codes"
+          },
+          "evidence_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence Refs"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Fields"
+          },
+          "snapshot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "reason_codes"
+        ],
+        "title": "Check"
+      },
+      "Checks": {
+        "properties": {
+          "registration": {
+            "$ref": "#/components/schemas/Check"
+          },
+          "identity": {
+            "$ref": "#/components/schemas/Check"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/Check"
+          },
+          "ownership": {
+            "$ref": "#/components/schemas/Check"
+          },
+          "authority": {
+            "$ref": "#/components/schemas/Check"
+          }
+        },
+        "additionalProperties": {
+          "$ref": "#/components/schemas/Check"
+        },
+        "type": "object",
+        "required": [
+          "registration",
+          "identity",
+          "purpose",
+          "ownership",
+          "authority"
+        ],
+        "title": "Checks"
+      },
+      "ClientPortal": {
+        "properties": {
+          "application_id": {
+            "type": "string",
+            "title": "Application Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "company_name": {
+            "type": "string",
+            "title": "Company Name"
+          },
+          "company_id": {
+            "type": "string",
+            "title": "Company Id"
+          },
+          "representative_name": {
+            "type": "string",
+            "title": "Representative Name"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "portal_status": {
+            "type": "string",
+            "enum": [
+              "action_required",
+              "under_review",
+              "completed"
+            ],
+            "title": "Portal Status"
+          },
+          "outstanding_items": {
+            "items": {
+              "$ref": "#/components/schemas/OutstandingItem"
+            },
+            "type": "array",
+            "title": "Outstanding Items"
+          },
+          "submitted_documents": {
+            "items": {
+              "$ref": "#/components/schemas/SubmittedDocument"
+            },
+            "type": "array",
+            "title": "Submitted Documents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "application_id",
+          "version",
+          "company_name",
+          "company_id",
+          "representative_name",
+          "as_of",
+          "portal_status",
+          "outstanding_items",
+          "submitted_documents"
+        ],
+        "title": "ClientPortal"
+      },
+      "Decide": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "actor": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Actor"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject",
+              "escalate"
+            ],
+            "title": "Action"
+          },
+          "review_tier": {
+            "type": "string",
+            "enum": [
+              "analyst",
+              "senior"
+            ],
+            "title": "Review Tier",
+            "default": "analyst"
+          },
+          "ownership_fingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Ownership Fingerprint"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "actor",
+          "note",
+          "action",
+          "ownership_fingerprint"
+        ],
+        "title": "Decide"
+      },
+      "Decision": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject",
+              "escalate"
+            ],
+            "title": "Action"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          },
+          "application_version": {
+            "type": "integer",
+            "title": "Application Version"
+          },
+          "ownership_fingerprint": {
+            "type": "string",
+            "title": "Ownership Fingerprint"
+          },
+          "basis": {
+            "$ref": "#/components/schemas/Checks"
+          },
+          "review_tier": {
+            "type": "string",
+            "title": "Review Tier",
+            "default": "analyst"
+          },
+          "assurance_basis": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assurance Basis"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "actor",
+          "note",
+          "timestamp",
+          "application_version",
+          "ownership_fingerprint",
+          "basis"
+        ],
+        "title": "Decision"
+      },
+      "Disposition": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "actor": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Actor"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          },
+          "document_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Document Id"
+          },
+          "subject_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Subject Id"
+          },
+          "candidate_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Candidate Id"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "false_positive",
+              "confirmed_match"
+            ],
+            "title": "Outcome"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "actor",
+          "note",
+          "document_id",
+          "subject_id",
+          "candidate_id",
+          "outcome"
+        ],
+        "title": "Disposition"
+      },
+      "Document": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "authorization_letter",
+              "registry_extract",
+              "identity_record",
+              "purpose_statement",
+              "risk_memo",
+              "screening_evidence",
+              "edd_memo",
+              "registry_confirmation",
+              "party_identity"
+            ],
+            "title": "Kind"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "synthetic_fixture",
+              "user_upload"
+            ],
+            "title": "Source"
+          },
+          "received_at": {
+            "type": "string",
+            "title": "Received At"
+          },
+          "download_url": {
+            "type": "string",
+            "title": "Download Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "kind",
+          "filename",
+          "sha256",
+          "size",
+          "source",
+          "received_at",
+          "download_url"
+        ],
+        "title": "Document"
+      },
+      "EDD": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "actor": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Actor"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          },
+          "document_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Document Id"
+          },
+          "source_of_funds": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Source Of Funds"
+          },
+          "source_of_wealth": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Source Of Wealth"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "actor",
+          "note",
+          "document_id",
+          "source_of_funds",
+          "source_of_wealth"
+        ],
+        "title": "EDD"
+      },
+      "Event": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "title": "At"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "assessment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Check"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "at",
+          "actor",
+          "action",
+          "note",
+          "reference"
+        ],
+        "title": "Event"
+      },
+      "EvidenceRequest": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "authorization_letter",
+              "registry_extract",
+              "identity_record",
+              "purpose_statement"
+            ],
+            "title": "Kind"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "fulfilled"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "replies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Replies"
+          },
+          "fulfilled_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fulfilled By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "kind",
+          "note",
+          "actor",
+          "status",
+          "created_at",
+          "replies"
+        ],
+        "title": "EvidenceRequest"
+      },
+      "Finding": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "needs_review",
+              "needs_evidence"
+            ],
+            "title": "Status"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "evidence": {
+            "type": "string",
+            "title": "Evidence"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "field",
+          "status",
+          "message",
+          "evidence",
+          "source"
+        ],
+        "title": "Finding"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Intake": {
+        "properties": {
+          "ownership_case_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Ownership Case Id"
+          },
+          "company_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Company Id"
+          },
+          "representative_name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Representative Name"
+          },
+          "signer_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Signer Id"
+          },
+          "business_purpose": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Business Purpose"
+          },
+          "business_profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BusinessProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "actor": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Actor"
+          },
+          "registry_jurisdiction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z]{2}(-[A-Z0-9]{1,3})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registry Jurisdiction"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ownership_case_id",
+          "company_id",
+          "representative_name",
+          "signer_id",
+          "business_purpose",
+          "as_of",
+          "actor"
+        ],
+        "title": "Intake"
+      },
+      "Investigation": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "application_id": {
+            "type": "string",
+            "title": "Application Id"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "local_llm",
+              "rules"
+            ],
+            "title": "Mode"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "awaiting_input",
+              "ready_for_decision",
+              "closed",
+              "planner_unavailable",
+              "failed"
+            ],
+            "title": "State"
+          },
+          "refresh_pending": {
+            "type": "boolean",
+            "title": "Refresh Pending"
+          },
+          "pending_checks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pending Checks"
+          },
+          "started_by": {
+            "type": "string",
+            "title": "Started By"
+          },
+          "started_at": {
+            "type": "string",
+            "title": "Started At"
+          },
+          "epoch": {
+            "type": "integer",
+            "title": "Epoch"
+          },
+          "observations": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Observation"
+            },
+            "type": "object",
+            "title": "Observations"
+          },
+          "trace": {
+            "items": {
+              "$ref": "#/components/schemas/Trace"
+            },
+            "type": "array",
+            "title": "Trace"
+          },
+          "handoffs": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewItem"
+            },
+            "type": "array",
+            "title": "Handoffs"
+          },
+          "brief": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Brief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Metrics"
+          },
+          "automatic": {
+            "type": "boolean",
+            "title": "Automatic",
+            "default": false
+          },
+          "planner_events": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Planner Events"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "application_id",
+          "mode",
+          "state",
+          "refresh_pending",
+          "pending_checks",
+          "started_by",
+          "started_at",
+          "epoch",
+          "observations",
+          "trace",
+          "handoffs",
+          "brief",
+          "error",
+          "metrics"
+        ],
+        "title": "Investigation"
+      },
+      "Lookup": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "actor": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Actor"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          },
+          "lei": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Lei"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "actor",
+          "note",
+          "lei"
+        ],
+        "title": "Lookup"
+      },
+      "MonitoringDetail": {
+        "properties": {
+          "application_id": {
+            "type": "string",
+            "title": "Application Id"
+          },
+          "company_name": {
+            "type": "string",
+            "title": "Company Name"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "risk_tier": {
+            "type": "string",
+            "enum": [
+              "low",
+              "standard",
+              "high"
+            ],
+            "title": "Risk Tier"
+          },
+          "interval_days": {
+            "type": "integer",
+            "title": "Interval Days"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "periodic_target_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodic Target Id"
+          },
+          "overdue": {
+            "type": "boolean",
+            "title": "Overdue"
+          },
+          "blocked": {
+            "type": "boolean",
+            "title": "Blocked"
+          },
+          "open_count": {
+            "type": "integer",
+            "title": "Open Count"
+          },
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/Alert"
+            },
+            "type": "array",
+            "title": "Alerts"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            },
+            "type": "array",
+            "title": "Reviews"
+          }
+        },
+        "type": "object",
+        "required": [
+          "application_id",
+          "company_name",
+          "version",
+          "risk_tier",
+          "interval_days",
+          "next_review_on",
+          "periodic_target_id",
+          "overdue",
+          "blocked",
+          "open_count",
+          "alerts",
+          "reviews"
+        ],
+        "title": "MonitoringDetail"
+      },
+      "MonitoringQueue": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MonitoringDetail"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "MonitoringQueue"
+      },
+      "Mutation": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "actor": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Actor"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "actor",
+          "note"
+        ],
+        "title": "Mutation"
+      },
+      "Observation": {
+        "properties": {
+          "check": {
+            "type": "string",
+            "title": "Check"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "needs_review",
+              "needs_evidence"
+            ],
+            "title": "Status"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reason Codes"
+          },
+          "evidence_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence Refs"
+          },
+          "facts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Facts"
+          },
+          "owner": {
+            "type": "string",
+            "title": "Owner"
+          },
+          "request_note": {
+            "type": "string",
+            "title": "Request Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "check",
+          "status",
+          "reason_codes",
+          "evidence_refs",
+          "facts",
+          "owner",
+          "request_note"
+        ],
+        "title": "Observation"
+      },
+      "OfacAggregation": {
+        "properties": {
+          "target_entity_id": {
+            "type": "string",
+            "title": "Target Entity Id"
+          },
+          "ownership_snapshot": {
+            "type": "string",
+            "title": "Ownership Snapshot"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "evaluated",
+              "screening_required",
+              "ownership_unavailable",
+              "economic_unavailable"
+            ],
+            "title": "Status"
+          },
+          "threshold_pct": {
+            "type": "integer",
+            "title": "Threshold Pct",
+            "default": 50
+          },
+          "triggered": {
+            "type": "boolean",
+            "title": "Triggered",
+            "description": "True if direct holders confirmed or blocked through the FAQ 401 ownership rule hold at least 50% of the target."
+          },
+          "combined_effective_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Combined Effective Pct",
+            "description": "Combined Leontief economic interest of confirmed owners, counting overlapping stakes once."
+          },
+          "blocked_ownership_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked Ownership Pct",
+            "description": "Target equity held by confirmed or threshold-blocked direct owners, rounded to two decimals. The unrounded value determines triggered."
+          },
+          "contributors": {
+            "items": {
+              "$ref": "#/components/schemas/OfacContributor"
+            },
+            "type": "array",
+            "title": "Contributors"
+          },
+          "blocked_owners": {
+            "items": {
+              "$ref": "#/components/schemas/OfacBlockedOwner"
+            },
+            "type": "array",
+            "title": "Blocked Owners"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_entity_id",
+          "ownership_snapshot",
+          "status",
+          "triggered",
+          "combined_effective_pct",
+          "blocked_ownership_pct",
+          "contributors",
+          "blocked_owners"
+        ],
+        "title": "OfacAggregation"
+      },
+      "OfacBlockedOwner": {
+        "properties": {
+          "entity_id": {
+            "type": "string",
+            "title": "Entity Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "ownership_pct": {
+            "type": "number",
+            "title": "Ownership Pct"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "confirmed_match",
+              "ownership_rule"
+            ],
+            "title": "Basis"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entity_id",
+          "name",
+          "ownership_pct",
+          "basis"
+        ],
+        "title": "OfacBlockedOwner"
+      },
+      "OfacContributor": {
+        "properties": {
+          "subject_id": {
+            "type": "string",
+            "title": "Subject Id"
+          },
+          "entity_id": {
+            "type": "string",
+            "title": "Entity Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "effective_pct": {
+            "type": "number",
+            "title": "Effective Pct",
+            "description": "Economic interest attributed to this confirmed entity, stopping at any closer confirmed owner."
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject_id",
+          "entity_id",
+          "name",
+          "effective_pct"
+        ],
+        "title": "OfacContributor"
+      },
+      "OutstandingItem": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "authorization_letter",
+              "registry_extract",
+              "identity_record",
+              "purpose_statement"
+            ],
+            "title": "Kind"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "open",
+            "title": "Status",
+            "default": "open"
+          },
+          "instruction": {
+            "type": "string",
+            "title": "Instruction"
+          },
+          "last_submission_feedback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SubmissionFeedback"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "request_id",
+          "instruction",
+          "last_submission_feedback"
+        ],
+        "title": "OutstandingItem"
+      },
+      "Overview": {
+        "properties": {
+          "application_id": {
+            "type": "string",
+            "title": "Application Id"
+          },
+          "ownership_case_id": {
+            "type": "string",
+            "title": "Ownership Case Id"
+          },
+          "company_name": {
+            "type": "string",
+            "title": "Company Name"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "in_review",
+              "awaiting_evidence",
+              "ready_for_decision",
+              "approved",
+              "rejected",
+              "escalated",
+              "needs_reassessment"
+            ],
+            "title": "State"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blockers"
+          },
+          "policy": {
+            "type": "string",
+            "title": "Policy",
+            "default": "ownership_onboarding_v1"
+          },
+          "source_mode": {
+            "type": "string",
+            "title": "Source Mode",
+            "default": "legacy"
+          }
+        },
+        "type": "object",
+        "required": [
+          "application_id",
+          "ownership_case_id",
+          "company_name",
+          "state",
+          "version",
+          "blockers"
+        ],
+        "title": "Overview"
+      },
+      "PartyDetail": {
+        "properties": {
+          "application_id": {
+            "type": "string",
+            "title": "Application Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "review_day": {
+            "type": "string",
+            "format": "date",
+            "title": "Review Day"
+          },
+          "check": {
+            "$ref": "#/components/schemas/Check"
+          },
+          "subjects": {
+            "items": {
+              "$ref": "#/components/schemas/Subject"
+            },
+            "type": "array",
+            "title": "Subjects"
+          },
+          "unassigned_document_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unassigned Document Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "application_id",
+          "version",
+          "review_day",
+          "check",
+          "subjects",
+          "unassigned_document_ids"
+        ],
+        "title": "PartyDetail"
+      },
+      "PolicyInput": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "actor": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Actor"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          },
+          "risk_tier": {
+            "type": "string",
+            "enum": [
+              "low",
+              "standard",
+              "high"
+            ],
+            "title": "Risk Tier"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "actor",
+          "note",
+          "risk_tier"
+        ],
+        "title": "PolicyInput"
+      },
+      "PortalFinding": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "needs_review",
+              "needs_evidence"
+            ],
+            "title": "Status"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "field",
+          "status",
+          "message"
+        ],
+        "title": "PortalFinding"
+      },
+      "ProfileRiskSignal": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "cross_border_high_volume",
+              "fatf_call_for_action",
+              "fatf_increased_monitoring"
+            ],
+            "title": "Code"
+          },
+          "severity": {
+            "type": "string",
+            "const": "elevated",
+            "title": "Severity"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "message"
+        ],
+        "title": "ProfileRiskSignal"
+      },
+      "RegisterReview": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "actor": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Actor"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          },
+          "document_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Document Id"
+          },
+          "official_register_url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Official Register Url"
+          },
+          "authority": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Authority"
+          },
+          "registered_as": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Registered As"
+          },
+          "legal_name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Legal Name"
+          },
+          "standing": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive",
+              "inconclusive"
+            ],
+            "title": "Standing"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "actor",
+          "note",
+          "document_id",
+          "official_register_url",
+          "authority",
+          "registered_as",
+          "legal_name",
+          "standing"
+        ],
+        "title": "RegisterReview"
+      },
+      "RequestEvidence": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "actor": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Actor"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "authorization_letter",
+              "registry_extract",
+              "identity_record",
+              "purpose_statement"
+            ],
+            "title": "Kind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "actor",
+          "note",
+          "kind"
+        ],
+        "title": "RequestEvidence"
+      },
+      "Review": {
+        "properties": {
+          "target_id": {
+            "type": "string",
+            "title": "Target Id"
+          },
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "confirmed_change",
+              "no_material_change"
+            ],
+            "title": "Disposition"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "reviewed_at": {
+            "type": "string",
+            "title": "Reviewed At"
+          },
+          "application_version": {
+            "type": "integer",
+            "title": "Application Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_id",
+          "document_id",
+          "disposition",
+          "actor",
+          "note",
+          "reviewed_at",
+          "application_version"
+        ],
+        "title": "Review"
+      },
+      "ReviewInput": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "actor": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Actor"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          },
+          "target_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Target Id"
+          },
+          "document_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Document Id"
+          },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "confirmed_change",
+              "no_material_change"
+            ],
+            "title": "Disposition"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "actor",
+          "note",
+          "target_id",
+          "document_id",
+          "disposition"
+        ],
+        "title": "ReviewInput"
+      },
+      "ReviewItem": {
+        "properties": {
+          "check": {
+            "type": "string",
+            "title": "Check"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "evidence_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence Refs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "check",
+          "question",
+          "evidence_refs"
+        ],
+        "title": "ReviewItem"
+      },
+      "Risk": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "actor": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Actor"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          },
+          "document_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Document Id"
+          },
+          "pep": {
+            "type": "string",
+            "enum": [
+              "clear",
+              "identified",
+              "unknown"
+            ],
+            "title": "Pep"
+          },
+          "adverse_media": {
+            "type": "string",
+            "enum": [
+              "clear",
+              "identified",
+              "unknown"
+            ],
+            "title": "Adverse Media"
+          },
+          "elevated_exposure": {
+            "type": "boolean",
+            "title": "Elevated Exposure"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "actor",
+          "note",
+          "document_id",
+          "pep",
+          "adverse_media",
+          "elevated_exposure"
+        ],
+        "title": "Risk"
+      },
+      "Start": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "local_llm",
+              "rules"
+            ],
+            "title": "Mode",
+            "default": "local_llm"
+          },
+          "actor": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Actor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "actor"
+        ],
+        "title": "Start"
+      },
+      "Subject": {
+        "properties": {
+          "subject_id": {
+            "type": "string",
+            "title": "Subject Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "needs_review",
+              "needs_evidence"
+            ],
+            "title": "Status"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reason Codes"
+          },
+          "document_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Document Ids"
+          },
+          "attestation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attestation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject_id",
+          "name",
+          "role",
+          "status",
+          "reason_codes",
+          "document_ids",
+          "attestation"
+        ],
+        "title": "Subject"
+      },
+      "SubmissionFeedback": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "needs_review",
+              "needs_evidence"
+            ],
+            "title": "Status"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reason Codes"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/PortalFinding"
+            },
+            "type": "array",
+            "title": "Findings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filename",
+          "status",
+          "reason_codes",
+          "findings"
+        ],
+        "title": "SubmissionFeedback"
+      },
+      "SubmittedDocument": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "authorization_letter",
+              "registry_extract",
+              "identity_record",
+              "purpose_statement"
+            ],
+            "title": "Kind"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "received_at": {
+            "type": "string",
+            "title": "Received At"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "received",
+              "accepted",
+              "needs_replacement"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "kind",
+          "filename",
+          "received_at",
+          "status"
+        ],
+        "title": "SubmittedDocument"
+      },
+      "Trace": {
+        "properties": {
+          "step": {
+            "type": "integer",
+            "title": "Step"
+          },
+          "epoch": {
+            "type": "integer",
+            "title": "Epoch"
+          },
+          "at": {
+            "type": "string",
+            "title": "At"
+          },
+          "tool": {
+            "type": "string",
+            "title": "Tool"
+          },
+          "candidates": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "engine": {
+            "type": "string",
+            "title": "Engine"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "latency_ms": {
+            "type": "integer",
+            "title": "Latency Ms"
+          },
+          "result": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Result"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step",
+          "epoch",
+          "at",
+          "tool",
+          "candidates",
+          "engine",
+          "model",
+          "explanation",
+          "latency_ms",
+          "result"
+        ],
+        "title": "Trace"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VisualTranscription": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "actor": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Actor"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          },
+          "document_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Document Id"
+          },
+          "page_number": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Page Number"
+          },
+          "company_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Company Id"
+          },
+          "signer_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Signer Id"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid To"
+          },
+          "scope": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Scope"
+          },
+          "issuer": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Issuer"
+          },
+          "signed": {
+            "type": "boolean",
+            "title": "Signed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "actor",
+          "note",
+          "document_id",
+          "page_number",
+          "company_id",
+          "signer_id",
+          "valid_from",
+          "valid_to",
+          "scope",
+          "issuer",
+          "signed"
+        ],
+        "title": "VisualTranscription"
+      },
+      "WorkItem": {
+        "properties": {
+          "application_id": {
+            "type": "string",
+            "title": "Application Id"
+          },
+          "company_name": {
+            "type": "string",
+            "title": "Company Name"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "in_review",
+              "awaiting_evidence",
+              "ready_for_decision",
+              "approved",
+              "rejected",
+              "escalated",
+              "needs_reassessment"
+            ],
+            "title": "State"
+          },
+          "priority": {
+            "type": "integer",
+            "title": "Priority"
+          },
+          "owner": {
+            "type": "string",
+            "title": "Owner"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blockers"
+          },
+          "next_actions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Next Actions"
+          },
+          "source_mode": {
+            "type": "string",
+            "title": "Source Mode"
+          },
+          "handoff_count": {
+            "type": "integer",
+            "title": "Handoff Count"
+          },
+          "investigation_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investigation State"
+          },
+          "awaiting_client": {
+            "type": "boolean",
+            "title": "Awaiting Client"
+          }
+        },
+        "type": "object",
+        "required": [
+          "application_id",
+          "company_name",
+          "state",
+          "priority",
+          "owner",
+          "reason",
+          "blockers",
+          "next_actions",
+          "source_mode",
+          "handoff_count",
+          "investigation_state",
+          "awaiting_client"
+        ],
+        "title": "WorkItem"
+      }
+    }
+  }
+}

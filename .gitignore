@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+node_modules/
+dist/
+backend/runtime/
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.db
+*.safetensors
+*.gguf

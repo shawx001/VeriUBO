@@ -1,0 +1,9 @@
+Authorization Letter
+Synthetic demonstration document
+Company ID: DE-7721904
+Signer ID: PERSON-014
+Valid From: 2024-01-01
+Valid To: 2024-12-31
+Scope: Procurement
+Issuer: DE-7721904
+Signed: Yes
