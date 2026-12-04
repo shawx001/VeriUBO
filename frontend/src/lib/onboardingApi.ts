@@ -3,14 +3,18 @@ import type {
   AssuranceDetail,
   AttestPayload,
   ClientPortalDetail,
+  ConciergeResponse,
   DecidePayload,
+  DisambiguationSummary,
   DispositionPayload,
   DocumentKind,
   EddPayload,
+  ExecutiveRiskBrief,
   IntakePayload,
   Investigation,
   InvestigationMode,
   MonitoringDetail,
+  MonitoringDiffCard,
   MonitoringEventPayload,
   MonitoringPolicyPayload,
   MonitoringQueue,
@@ -19,11 +23,18 @@ import type {
   OnboardingOverview,
   PartyDetail,
   PartyIdentityPayload,
+  PolicySimulationInput,
+  PolicySimulationResult,
+  PrecedentItem,
+  ProductFeedbackPayload,
+  ProductMetricsResponse,
   RegistryLookupPayload,
   RegistryReviewPayload,
+  RequestableDocumentKind,
   RequestEvidencePayload,
   RiskPayload,
   ScreeningProvenance,
+  TextPrecheckResponse,
   VisualTranscriptionPayload,
   WorkItem,
 } from '../types/onboarding';
@@ -424,5 +435,134 @@ export const onboardingApi = {
     } catch {
       return null;
     }
+  },
+
+  // === Agent 1: Interactive Intake Concierge & Bilingual Precheck ===
+  async conciergeChat(
+    applicationId: string,
+    payload: { message: string; document_kind?: string | null }
+  ): Promise<ConciergeResponse> {
+    return fetchApiJson<ConciergeResponse>(
+      `/onboarding/applications/${enc(applicationId)}/client-portal/concierge`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  async precheckAuthorizationText(
+    applicationId: string,
+    payload: { text: string; filename?: string }
+  ): Promise<TextPrecheckResponse> {
+    return fetchApiJson<TextPrecheckResponse>(
+      `/onboarding/applications/${enc(applicationId)}/client-portal/precheck-text`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  // === Agent 2: Sanctions Disambiguation & Executive Risk Brief ===
+  async getDisambiguation(applicationId: string): Promise<DisambiguationSummary | null> {
+    try {
+      return await fetchApiJson<DisambiguationSummary>(
+        `/onboarding/applications/${enc(applicationId)}/assurance/disambiguation`
+      );
+    } catch {
+      return null;
+    }
+  },
+
+  async batchExcludeSanctions(
+    applicationId: string,
+    payload: {
+      expected_version: number;
+      actor: string;
+      note: string;
+      document_id: string;
+      items: Array<{ subject_id: string; candidate_id: string }>;
+      save_as_precedent?: boolean;
+    }
+  ): Promise<AssuranceDetail> {
+    return fetchApiJson<AssuranceDetail>(
+      `/onboarding/applications/${enc(applicationId)}/assurance/dispositions/batch-exclude`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  async getExecutiveBrief(applicationId: string): Promise<ExecutiveRiskBrief | null> {
+    try {
+      return await fetchApiJson<ExecutiveRiskBrief>(
+        `/onboarding/applications/${enc(applicationId)}/investigation/executive-brief`
+      );
+    } catch {
+      return null;
+    }
+  },
+
+  // === Product Flywheel: Dual Metrics, Case Precedents, ROI Simulator & Monitoring Diff ===
+  async submitFeedback(
+    payload: ProductFeedbackPayload
+  ): Promise<{ feedback_id: string; created_at: string; precedent: PrecedentItem | null }> {
+    return fetchApiJson('/onboarding/product-insights/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async listPrecedents(params?: {
+    category?: string;
+    query?: string;
+  }): Promise<{ total: number; items: PrecedentItem[] }> {
+    const qs = new URLSearchParams();
+    if (params?.category) qs.set('category', params.category);
+    if (params?.query) qs.set('query', params.query);
+    const tail = qs.toString() ? `?${qs.toString()}` : '';
+    return fetchApiJson(`/onboarding/product-insights/precedents${tail}`);
+  },
+
+  async getProductMetrics(): Promise<ProductMetricsResponse> {
+    return fetchApiJson<ProductMetricsResponse>('/onboarding/product-insights/metrics');
+  },
+
+  async simulatePolicy(payload: PolicySimulationInput): Promise<PolicySimulationResult> {
+    return fetchApiJson<PolicySimulationResult>('/onboarding/product-insights/simulate-policy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getMonitoringDiff(applicationId: string): Promise<MonitoringDiffCard | null> {
+    try {
+      return await fetchApiJson<MonitoringDiffCard>(
+        `/onboarding/applications/${enc(applicationId)}/monitoring/diff`
+      );
+    } catch {
+      return null;
+    }
+  },
+
+  async triggerClientRefresh(
+    applicationId: string,
+    payload: { expected_version: number; kind: RequestableDocumentKind; actor: string; note?: string }
+  ): Promise<{ application_id: string; version: number }> {
+    return fetchApiJson(
+      `/onboarding/applications/${enc(applicationId)}/monitoring/trigger-client-refresh`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
   },
 };

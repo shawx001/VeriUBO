@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Bot, Check, Download, FileUp, Loader2, Plus } from 'lucide-react';
+import { ArrowLeft, Bot, Check, Download, FileUp, Loader2, Play, Plus } from 'lucide-react';
 import {
   AgentNotificationToast,
   type AgentNotificationItem,
@@ -7,12 +7,15 @@ import {
 import { ClientPortalView } from './components/ClientPortalView';
 import { DecisionModal } from './components/DecisionModal';
 import { EvidenceViewer } from './components/EvidenceViewer';
+import { GuidedDemoPlayer } from './components/GuidedDemoPlayer';
 import { KYBOnboardingView } from './components/KYBOnboardingView';
 import { NewApplicationModal } from './components/NewApplicationModal';
 import { OwnershipGraph } from './components/OwnershipGraph';
+import { ProductInsightsView } from './components/ProductInsightsView';
 import { RightInspector } from './components/RightInspector';
 import { UploadPacketModal } from './components/UploadPacketModal';
 import { WorkQueueView } from './components/WorkQueueView';
+import { SHOWCASE_EVAL_SUMMARY } from './data/evalData';
 import { getInitialShowcaseCases } from './data/showcaseCases';
 import { ApiError, apiClient } from './lib/apiClient';
 import { onboardingApi } from './lib/onboardingApi';
@@ -55,7 +58,7 @@ import type {
   WorkItem,
 } from './types/onboarding';
 
-type PrimarySection = 'queue' | 'dossier' | 'ownership';
+type PrimarySection = 'queue' | 'dossier' | 'ownership' | 'insights';
 
 const VALID_CHECK_KEYS = new Set<string>([
   'registration',
@@ -94,6 +97,15 @@ export function App() {
   const [conflictNotice, setConflictNotice] = useState<string | null>(null);
   const [newAppOpen, setNewAppOpen] = useState(false);
   const [decisionOpen, setDecisionOpen] = useState(false);
+  const [guidedDemoOpen, setGuidedDemoOpen] = useState(false);
+  const [insightsSubTab, setInsightsSubTab] = useState<'metrics' | 'simulator' | 'model'>('metrics');
+  const [portalDemoCue, setPortalDemoCue] = useState<{
+    id: number;
+    action: 'guardrail_probe' | 'precheck_bilingual';
+  } | null>(null);
+  const [demoExpandBrief, setDemoExpandBrief] = useState(false);
+  const [insightsRefreshKey, setInsightsRefreshKey] = useState(0);
+  const [demoAlphaOverride, setDemoAlphaOverride] = useState<number | null>(null);
 
   // === Ownership Forensics State ===
   const [cases, setCases] = useState<CaseDetail[]>(() => getInitialShowcaseCases());
@@ -1016,7 +1028,8 @@ export function App() {
                     label: workQueue.length > 0 ? `工作队列 (${workQueue.length})` : '工作队列',
                   },
                   { id: 'dossier', label: '案件尽调卷宗' },
-                ] as { id: 'queue' | 'dossier'; label: string }[]
+                  { id: 'insights', label: '产品价值与迭代看板' },
+                ] as { id: 'queue' | 'dossier' | 'insights'; label: string }[]
               ).map((item) => {
                 const active =
                   section === item.id || (item.id === 'dossier' && section === 'ownership');
@@ -1043,8 +1056,20 @@ export function App() {
           )}
         </div>
 
-        {/* 右侧：后台 AI 实时运行指示 + 3 角色切换器 + 后端状态 */}
+        {/* 右侧：一键自助演示 + 后台 AI 实时运行指示 + 3 角色切换器 + 后端状态 */}
         <div className="flex items-center gap-3 shrink-0">
+          {health && (
+            <button
+              type="button"
+              onClick={() => setGuidedDemoOpen(true)}
+              className="px-3 py-1 rounded-[3px] bg-[#C59B43] hover:bg-[#D7AE57] text-[#0B1220] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
+              title="一键自动演练 7 步完整产品 Demo（含真实后端调用与讲解）"
+            >
+              <Play className="w-3 h-3 fill-current" />
+              自助演示
+            </button>
+          )}
+
           {investigationPolling && role !== 'client' && (
             <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] bg-[#162033] border border-[#C59B43]/40 text-[11px] text-[#E6C57A]">
               <Loader2 className="w-3 h-3 animate-spin" />
@@ -1108,6 +1133,7 @@ export function App() {
             overviews={overviews}
             activeApp={activeApp}
             portalDetail={portalDetail}
+            demoCue={portalDemoCue}
             onSelectApplication={(id) => {
               setActiveAppId(id);
               void loadFullDossier(id).catch(() => undefined);
@@ -1178,6 +1204,7 @@ export function App() {
                   investigation={investigation}
                   investigationPolling={investigationPolling}
                   initialCheck={initialCheck}
+                  demoExpandBrief={demoExpandBrief}
                   actor={effectiveActor}
                   conflictNotice={conflictNotice}
                   onBackToQueue={() => handleSwitchSection('queue')}
@@ -1326,8 +1353,43 @@ export function App() {
               </div>
             </div>
           )}
+
+          {/* === 视图 4：AIPM 产品价值、双指标飞轮与政策 ROI 仿真看板 === */}
+          {section === 'insights' && (
+            <main className="flex-1 overflow-y-auto">
+              <ProductInsightsView
+                evalSummary={SHOWCASE_EVAL_SUMMARY}
+                initialSubTab={insightsSubTab}
+                refreshKey={insightsRefreshKey}
+                demoAlphaOverride={demoAlphaOverride}
+              />
+            </main>
+          )}
         </>
       )}
+
+      {/* === 7 步一键自助演示导览条（真实调用后端 API + 联动主画面） === */}
+      <GuidedDemoPlayer
+        isOpen={guidedDemoOpen}
+        activeApp={activeApp}
+        actor={effectiveActor}
+        onClose={() => {
+          setGuidedDemoOpen(false);
+          setDemoAlphaOverride(null);
+          setDemoExpandBrief(false);
+        }}
+        onSwitchRole={handleSwitchRole}
+        onSwitchSection={handleSwitchSection}
+        onOpenApplication={handleOpenApplication}
+        onSelectInsightsTab={setInsightsSubTab}
+        onTriggerPortalCue={(action) => setPortalDemoCue({ id: Date.now(), action })}
+        onSetBriefExpanded={setDemoExpandBrief}
+        onBumpInsightsRefresh={() => setInsightsRefreshKey((k) => k + 1)}
+        onSetDemoAlpha={setDemoAlphaOverride}
+        onRefreshActive={async () => {
+          await refreshAllForActive(activeApp?.application_id ?? 'KYB-MERIDIAN-CDD');
+        }}
+      />
 
       {/* === 后台 AI Agent 主动待办推送弹窗 === */}
       {role !== 'client' && (

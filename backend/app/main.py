@@ -30,6 +30,10 @@ from .onboarding.assurance_api import router as assurance_router
 from .onboarding.monitoring import router as monitoring_router
 from .onboarding.party_identity import router as identity_router
 from .onboarding.client_portal import router as portal_router
+from .onboarding.intake_concierge import router as concierge_router
+from .onboarding.disambiguation_agent import router as disambiguation_router
+from .onboarding import product_flywheel
+from .onboarding.product_flywheel import router as flywheel_router
 
 LOG = logging.getLogger("veriubo")
 PREFIX = "/api/v1"
@@ -66,6 +70,7 @@ def create_app(data_dir=None):
         app.state.store.initialize()
         initialize_onboarding(app.state.store)
         investigation.initialize(app.state.store)
+        product_flywheel.initialize(app.state.store)
         app.state.investigator = investigation.Worker(app.state.store)
         app.state.investigator.thread.start()
         try:
@@ -218,6 +223,9 @@ def create_app(data_dir=None):
     api.include_router(monitoring_router)
     api.include_router(identity_router)
     api.include_router(portal_router)
+    api.include_router(concierge_router)
+    api.include_router(disambiguation_router)
+    api.include_router(flywheel_router)
     app.include_router(api)
     return app
 

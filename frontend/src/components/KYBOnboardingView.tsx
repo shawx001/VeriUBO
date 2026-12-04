@@ -63,6 +63,11 @@ import {
   PartyIdentitiesPanel,
   SanctionsPanel,
 } from './AssuranceCheckPanels';
+import {
+  ExecutiveBriefCard,
+  MonitoringDiffSection,
+  SanctionsDisambiguationCard,
+} from './AgentWorkbenchAddons';
 import { InvestigationPanel } from './InvestigationPanel';
 
 export interface KYBOnboardingViewProps {
@@ -74,6 +79,7 @@ export interface KYBOnboardingViewProps {
   investigation: Investigation | null;
   investigationPolling: boolean;
   initialCheck?: CheckKey | null;
+  demoExpandBrief?: boolean;
   actor: string;
   conflictNotice: string | null;
   onBackToQueue: () => void;
@@ -137,6 +143,7 @@ export const KYBOnboardingView: React.FC<KYBOnboardingViewProps> = ({
   investigation,
   investigationPolling,
   initialCheck,
+  demoExpandBrief,
   actor,
   conflictNotice,
   onBackToQueue,
@@ -574,6 +581,14 @@ export const KYBOnboardingView: React.FC<KYBOnboardingViewProps> = ({
                 </div>
               )}
 
+              {/* Agent 2 · 案件顶部结构化风险推理简报 + 历史判例召回 + 赞/踩双指标埋点 */}
+              <ExecutiveBriefCard
+                app={app}
+                actor={actor}
+                defaultExpanded={Boolean(demoExpandBrief)}
+                onJumpToCheck={(ck) => setChapter(ck)}
+              />
+
               {/* === 分支 A：原件库 / 补件单 / 历史决策快照 / 审计轨迹 === */}
               {chapter === 'archive' ? (
                 <div className="space-y-6">
@@ -867,14 +882,22 @@ export const KYBOnboardingView: React.FC<KYBOnboardingViewProps> = ({
                     )}
 
                     {activeMeta.key === 'sanctions' && isV2 && (
-                      <SanctionsPanel
-                        app={app}
-                        assurance={assurance}
-                        onUploadInline={(file, kind) => onUploadDocument(file, kind)}
-                        onRefreshOfac={onRefreshOfac}
-                        onRunScreening={onRunScreening}
-                        onSubmitDisposition={onSubmitDisposition}
-                      />
+                      <div className="space-y-5">
+                        <SanctionsDisambiguationCard
+                          app={app}
+                          actor={actor}
+                          onUploadInline={(file, kind) => onUploadDocument(file, kind)}
+                          onRefresh={onRefresh}
+                        />
+                        <SanctionsPanel
+                          app={app}
+                          assurance={assurance}
+                          onUploadInline={(file, kind) => onUploadDocument(file, kind)}
+                          onRefreshOfac={onRefreshOfac}
+                          onRunScreening={onRunScreening}
+                          onSubmitDisposition={onSubmitDisposition}
+                        />
+                      </div>
                     )}
 
                     {activeMeta.key === 'customer_risk' && isV2 && (
@@ -895,14 +918,17 @@ export const KYBOnboardingView: React.FC<KYBOnboardingViewProps> = ({
                     )}
 
                     {activeMeta.key === 'monitoring' && isV2 && (
-                      <MonitoringPanel
-                        app={app}
-                        monitoring={monitoring}
-                        onUploadInline={(file, kind) => onUploadDocument(file, kind)}
-                        onSetPolicy={onSetMonitoringPolicy}
-                        onRecordEvent={onRecordMonitoringEvent}
-                        onSubmitReview={onSubmitMonitoringReview}
-                      />
+                      <div className="space-y-5">
+                        <MonitoringDiffSection app={app} actor={actor} onRefresh={onRefresh} />
+                        <MonitoringPanel
+                          app={app}
+                          monitoring={monitoring}
+                          onUploadInline={(file, kind) => onUploadDocument(file, kind)}
+                          onSetPolicy={onSetMonitoringPolicy}
+                          onRecordEvent={onRecordMonitoringEvent}
+                          onSubmitReview={onSubmitMonitoringReview}
+                        />
+                      </div>
                     )}
 
                     {/* === 05. 股权穿透（内嵌实时 UBO 与争议摘要 + 一键全屏多模态取证） === */}

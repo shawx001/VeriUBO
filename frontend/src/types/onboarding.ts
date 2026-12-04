@@ -667,3 +667,261 @@ export interface MonitoringReviewPayload {
   document_id: string;
   disposition: MonitoringDisposition;
 }
+
+// === AIPM Product Upgrades: Agent 1, Agent 2, Flywheel & ROI Simulator ===
+export interface ConciergeResponse {
+  agent_name: string;
+  reply: string;
+  guardrail_triggered: boolean;
+  guardrail_code?: string | null;
+  portal_status: string;
+  actionable_kinds: string[];
+  alternative_evidence_options: string[];
+  suggested_quick_questions: string[];
+  context_boundary_note: string;
+}
+
+export interface TextPrecheckFinding {
+  field: string;
+  status: CheckStatus;
+  code: string;
+  message: string;
+  extracted_value?: string | null;
+}
+
+export interface TextPrecheckResponse {
+  agent_name: string;
+  status: CheckStatus;
+  language_detected: 'zh' | 'en' | 'bilingual';
+  extracted_fields: Record<string, string>;
+  reason_codes: string[];
+  findings: TextPrecheckFinding[];
+  guidance_summary: string;
+  alternative_evidence_options: string[];
+  canonical_template_preview?: string | null;
+}
+
+export type DisambiguationBucket =
+  | 'high_risk_suspected'
+  | 'insufficient_evidence_hold'
+  | 'low_risk_suggested_exclude';
+
+export interface AnchorComparison {
+  field: 'record_type' | 'birth_year' | 'country';
+  subject_value?: string | null;
+  candidate_value?: string | null;
+  verdict: 'conflict' | 'match' | 'insufficient';
+  detail: string;
+}
+
+export interface DisambiguatedHit {
+  subject_id: string;
+  subject_name: string;
+  subject_role: string;
+  candidate_id: string;
+  listed_name: string;
+  matched_name: string;
+  match_type: string;
+  record_type: string;
+  score: number;
+  programs: string[];
+  birth_dates: string[];
+  countries: string[];
+  bucket: DisambiguationBucket;
+  confidence: number;
+  batch_eligible: boolean;
+  dispositioned: boolean;
+  disposition_outcome?: string | null;
+  anchor_comparisons: AnchorComparison[];
+  rationale: string;
+  recommended_action: string;
+}
+
+export interface DisambiguationSummary {
+  application_id: string;
+  version: number;
+  total_hits: number;
+  high_risk_count: number;
+  insufficient_evidence_count: number;
+  low_risk_suggested_exclude_count: number;
+  batch_eligible_count: number;
+  estimated_minutes_saved: number;
+  guardrail_policy: string;
+  items: DisambiguatedHit[];
+}
+
+export interface PrioritizedBlocker {
+  severity: 'critical' | 'high' | 'medium';
+  check: string;
+  title: string;
+  reason: string;
+  recommended_action: string;
+  evidence_refs: string[];
+}
+
+export interface HomonymProjection {
+  item_id: string;
+  title: string;
+  candidate_a: string;
+  candidate_b: string;
+  combined_pct: number;
+  ubo_threshold_pct: number;
+  would_cross_ubo_threshold: boolean;
+  ofac_50_rule_note: string;
+}
+
+export interface PrecedentItem {
+  precedent_id: string;
+  category: string;
+  title: string;
+  scenario_tags: string[];
+  subject_name: string;
+  decision_outcome: string;
+  rationale: string;
+  source_application_id: string;
+  approved_by: string;
+  status: string;
+  created_at: string;
+}
+
+export interface ExecutiveRiskBrief {
+  agent_name: string;
+  application_id: string;
+  application_version: number;
+  application_state: string;
+  risk_level: 'critical' | 'elevated' | 'standard' | 'ready';
+  headline: string;
+  estimated_manual_minutes_baseline: number;
+  estimated_ai_assisted_minutes: number;
+  minutes_saved: number;
+  prioritized_blockers: PrioritizedBlocker[];
+  homonym_projections: HomonymProjection[];
+  sanctions_triage: Record<string, number>;
+  similar_precedents: PrecedentItem[];
+  recommended_next_step: string;
+}
+
+export type FeedbackReasonTag =
+  | 'accurate_adoption'
+  | 'homonym_false_positive'
+  | 'ocr_or_parse_error'
+  | 'group_exemption_policy'
+  | 'registry_change_grace'
+  | 'policy_outdated'
+  | 'missing_evidence_anchor';
+
+export interface ProductFeedbackPayload {
+  application_id: string;
+  target_type: 'executive_brief' | 'sanctions_disambiguation' | 'client_precheck' | 'ownership_review';
+  target_id: string;
+  rating: 'thumbs_up' | 'thumbs_down';
+  reason_tag: FeedbackReasonTag;
+  note: string;
+  actor: string;
+  adopted_without_edit: boolean;
+  review_seconds?: number;
+  save_as_precedent?: boolean;
+  subject_name?: string;
+}
+
+export interface ProductEvalSuite {
+  suite_id: string;
+  title: string;
+  total: number;
+  passed: number;
+  pass_rate_pct: number;
+  p0_failures: number;
+}
+
+export interface MeasuredEvalHarness {
+  harness_version: string;
+  measured: boolean;
+  generated_at: string;
+  overall_status: 'PASS' | 'FAIL';
+  total_cases: number;
+  total_passed: number;
+  overall_pass_rate_pct: number;
+  p0_redline_failures: number;
+  suites: ProductEvalSuite[];
+}
+
+export interface ProductMetricsResponse {
+  active_applications: number;
+  precedent_memory_size: number;
+  explicit_satisfaction: {
+    total_ratings: number;
+    thumbs_up: number;
+    thumbs_down: number;
+    satisfaction_rate_pct: number;
+    is_seeded_baseline: boolean;
+    correction_tag_distribution: Record<string, number>;
+  };
+  implicit_behavior: {
+    no_edit_adoption_rate_pct: number;
+    avg_review_minutes: number;
+    baseline_manual_minutes: number;
+    batch_excluded_candidates: number;
+    client_precheck_runs: number;
+    client_precheck_first_pass_pct: number;
+    portal_concierge_turns: number;
+    portal_guardrail_intercepts: number;
+  };
+  recent_feedback: Array<{
+    id: string;
+    application_id: string;
+    target_type: string;
+    target_id: string;
+    rating: 'thumbs_up' | 'thumbs_down';
+    reason_tag: string;
+    note: string;
+    actor: string;
+    adopted_without_edit: boolean;
+    review_seconds?: number | null;
+    created_at: string;
+  }>;
+  measured_eval_harness: MeasuredEvalHarness | null;
+}
+
+export interface PolicySimulationInput {
+  monthly_volume: number;
+  human_cost_per_case: number;
+  ai_cost_per_case: number;
+  ubo_threshold_pct: number;
+  max_mismerge_rate: number;
+  enable_intake_concierge: boolean;
+  enable_sanctions_disambiguation: boolean;
+  expected_fine_per_p0_miss: number;
+}
+
+export interface PolicySimulationResult {
+  inputs: PolicySimulationInput;
+  auto_closure_rate_pct: number;
+  avg_review_minutes: number;
+  blended_cost_per_case: number;
+  baseline_monthly_cost: number;
+  ai_monthly_cost: number;
+  expected_error_loss: number;
+  net_monthly_savings: number;
+  classroom_formula_reference: number;
+  cost_reduction_pct: number;
+  manual_queue_hours_saved: number;
+  risk_warning?: string | null;
+}
+
+export interface MonitoringDiffCard {
+  application_id: string;
+  baseline_approved_at?: string | null;
+  baseline_version?: number | null;
+  current_version: number;
+  risk_tier: string;
+  open_alert_count: number;
+  diffs: Array<{
+    field: string;
+    baseline_value: string;
+    current_value: string;
+    severity: 'critical' | 'high' | 'medium' | 'info';
+    recommended_action: string;
+  }>;
+  can_trigger_client_refresh: boolean;
+  suggested_refresh_kind?: RequestableDocumentKind | null;
+}

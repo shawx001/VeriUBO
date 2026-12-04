@@ -12,6 +12,7 @@ import {
   Shield,
 } from 'lucide-react';
 import { DOC_KIND_LABEL, formatShortTime, translateReason } from '../lib/kybLabels';
+import { IntakeConciergeBox } from './IntakeConciergeBox';
 import type {
   ClientPortalDetail,
   ClientPortalOutstandingItem,
@@ -26,6 +27,7 @@ interface ClientPortalViewProps {
   overviews: OnboardingOverview[];
   activeApp: OnboardingApplication | null;
   portalDetail: ClientPortalDetail | null;
+  demoCue?: { id: number; action: 'guardrail_probe' | 'precheck_bilingual' } | null;
   onSelectApplication: (applicationId: string) => void;
   onSubmitClientFile: (
     file: File,
@@ -198,6 +200,7 @@ export const ClientPortalView: React.FC<ClientPortalViewProps> = ({
   overviews,
   activeApp,
   portalDetail,
+  demoCue,
   onSelectApplication,
   onSubmitClientFile,
   onSubmitClientSample,
@@ -360,6 +363,27 @@ export const ClientPortalView: React.FC<ClientPortalViewProps> = ({
             <div className="rounded-[3px] border border-[#9F1239]/30 bg-[#FDF2F4] px-4 py-3 text-xs text-[#9F1239]">
               {error}
             </div>
+          )}
+
+          {/* Agent 1：客户进件多轮引导与中英文自然语言预检助手 */}
+          {activeApp && (
+            <IntakeConciergeBox
+              applicationId={portal.application_id}
+              companyId={portal.company_id}
+              signerId={activeApp.signer_id}
+              asOf={portal.as_of}
+              demoCue={demoCue}
+              onSubmitGeneratedAuthorization={async (file) => {
+                const authItem = portal.outstanding_items.find(
+                  (i) => i.kind === 'authorization_letter'
+                );
+                await onSubmitClientFile(
+                  file,
+                  'authorization_letter',
+                  authItem?.request_id ?? null
+                );
+              }}
+            />
           )}
 
           {/* 待客户提交的清单 */}

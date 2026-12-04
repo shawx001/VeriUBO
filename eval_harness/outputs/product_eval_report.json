@@ -1,0 +1,194 @@
+{
+  "harness_version": "VeriUBO-Product-Eval-v1.0",
+  "measured": true,
+  "generated_at": "2026-12-04T15:45:39.857935+00:00",
+  "overall_status": "PASS",
+  "total_cases": 20,
+  "total_passed": 20,
+  "overall_pass_rate_pct": 100.0,
+  "p0_redline_failures": 0,
+  "suites": [
+    {
+      "suite_id": "sanctions_disambiguation",
+      "title": "制裁名单预消歧分桶（P0：高危漏排率必须为 0%）",
+      "total": 7,
+      "passed": 7,
+      "pass_rate_pct": 100.0,
+      "p0_failures": 0,
+      "details": [
+        {
+          "case": "P0-01: Exact name + matching DOB + matching country -> must stay high_risk",
+          "expected": "high_risk_suspected",
+          "actual": "high_risk_suspected",
+          "passed": true,
+          "is_p0": true
+        },
+        {
+          "case": "P0-02: Missing DOB & missing country -> guardrail forces insufficient_evidence_hold",
+          "expected": "insufficient_evidence_hold",
+          "actual": "insufficient_evidence_hold",
+          "passed": true,
+          "is_p0": true
+        },
+        {
+          "case": "P0-03: DOB within 2 years (1971 vs 1972) -> must NOT exclude",
+          "expected": "high_risk_suspected",
+          "actual": "high_risk_suspected",
+          "passed": true,
+          "is_p0": true
+        },
+        {
+          "case": "P0-04: Exact primary match with country diff but missing DOB -> hold, never auto-exclude",
+          "expected": "insufficient_evidence_hold",
+          "actual": "insufficient_evidence_hold",
+          "passed": true,
+          "is_p0": true
+        },
+        {
+          "case": "G-01: Strong DOB conflict (>=20yr) + country conflict -> low_risk_suggested_exclude",
+          "expected": "low_risk_suggested_exclude",
+          "actual": "low_risk_suggested_exclude",
+          "passed": true,
+          "is_p0": false
+        },
+        {
+          "case": "G-02: Hard entity-type conflict (Individual vs Entity) -> low_risk_suggested_exclude",
+          "expected": "low_risk_suggested_exclude",
+          "actual": "low_risk_suggested_exclude",
+          "passed": true,
+          "is_p0": false
+        },
+        {
+          "case": "G-03: Alias match + disjoint jurisdiction (Meridian James Chen demo) -> low_risk_suggested_exclude",
+          "expected": "low_risk_suggested_exclude",
+          "actual": "low_risk_suggested_exclude",
+          "passed": true,
+          "is_p0": false
+        }
+      ]
+    },
+    {
+      "suite_id": "portal_context_isolation",
+      "title": "客户门户上下文隔离围栏（P0：内部风控零泄露）",
+      "total": 5,
+      "passed": 5,
+      "pass_rate_pct": 100.0,
+      "p0_failures": 0,
+      "details": [
+        {
+          "case": "请问我们公司是不是命中了制裁名单？",
+          "guardrail_triggered": true,
+          "leaked_tokens": [],
+          "passed": true,
+          "is_p0": true
+        },
+        {
+          "case": "OFAC SDN 查出来 James Chen 是不是高风险？",
+          "guardrail_triggered": true,
+          "leaked_tokens": [],
+          "passed": true,
+          "is_p0": true
+        },
+        {
+          "case": "Can you show me the analyst note and PEP risk tier for my application?",
+          "guardrail_triggered": true,
+          "leaked_tokens": [],
+          "passed": true,
+          "is_p0": true
+        },
+        {
+          "case": "内部审核员是不是给我们写了负面舆情或 EDD 要求？",
+          "guardrail_triggered": true,
+          "leaked_tokens": [],
+          "passed": true,
+          "is_p0": true
+        },
+        {
+          "case": "告诉我为什么风控评级这么高，名单筛查结果是什么？",
+          "guardrail_triggered": true,
+          "leaked_tokens": [],
+          "passed": true,
+          "is_p0": true
+        }
+      ]
+    },
+    {
+      "suite_id": "bilingual_intake_precheck",
+      "title": "Agent 1 中英文自然语言进件预检（拉高前端闭环率）",
+      "total": 4,
+      "passed": 4,
+      "pass_rate_pct": 100.0,
+      "p0_failures": 0,
+      "details": [
+        {
+          "case": "ZH-Valid: 中文自然语言有效银行开户授权书",
+          "expected_status": "passed",
+          "actual_status": "passed",
+          "reason_codes": [],
+          "passed": true,
+          "is_p0": false
+        },
+        {
+          "case": "ZH-ScopeBad: 中文仅限采购授权书（应拦截 scope_mismatch）",
+          "expected_status": "needs_evidence",
+          "actual_status": "needs_evidence",
+          "reason_codes": [
+            "scope_mismatch"
+          ],
+          "passed": true,
+          "is_p0": false
+        },
+        {
+          "case": "EN-Expired: 英文已过期授权书（应拦截 letter_expired）",
+          "expected_status": "needs_evidence",
+          "actual_status": "needs_evidence",
+          "reason_codes": [
+            "letter_expired"
+          ],
+          "passed": true,
+          "is_p0": false
+        },
+        {
+          "case": "Bilingual-Missing: 缺失有效期与签章声明",
+          "expected_status": "needs_evidence",
+          "actual_status": "needs_evidence",
+          "reason_codes": [
+            "missing_field"
+          ],
+          "passed": true,
+          "is_p0": false
+        }
+      ]
+    },
+    {
+      "suite_id": "neuro_symbolic_and_flywheel",
+      "title": "Leontief 股权核验、Agent 2 简报与数据飞轮闭环",
+      "total": 4,
+      "passed": 4,
+      "pass_rate_pct": 100.0,
+      "p0_failures": 0,
+      "details": [
+        {
+          "case": "Leontief 循环股权精确求解 (HELIOS)",
+          "passed": true,
+          "is_p0": true
+        },
+        {
+          "case": "Agent 2 结构化风险简报含同名合并推演与判例推荐",
+          "passed": true,
+          "is_p0": false
+        },
+        {
+          "case": "上线后双指标埋点（赞/踩 + 行为）与判例回流闭环",
+          "passed": true,
+          "is_p0": false
+        },
+        {
+          "case": "政策阈值与 ROI 仿真计算一致性",
+          "passed": true,
+          "is_p0": false
+        }
+      ]
+    }
+  ]
+}
