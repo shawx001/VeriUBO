@@ -42,3 +42,9 @@ npm run dev
 股权计算、补件状态流转、审批门禁和卷宗导出在本地执行。内置样例的 OCR 注释和评测图表使用演示数据。角色切换用于体验不同岗位，请使用虚构材料运行本项目。首次启动后，本地案件、文件及签名密钥保存在 `backend/runtime/`。
 
 更多实现细节见[后端运行说明](backend/README.md)、[企业开户接口契约](contracts/onboarding.openapi.json)与[股权核验接口契约](contracts/openapi.yaml)。
+
+## AIPM 产品文档（作品集配套）
+
+- [Badcase 与 Goodcase 评测标准及回归门禁](docs/01_Badcase与Goodcase评测标准.md)
+- [VeriUBO AI 产品方案文档（AI-PRD）](docs/02_AI产品方案文档_AIPRD.md)
+- [上线后埋点与数据飞轮迭代规范](docs/03_上线后埋点与数据飞轮规范.md)
