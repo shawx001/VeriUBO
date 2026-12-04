@@ -1,18 +1,18 @@
 {
-  "harness_version": "VeriUBO-Product-Eval-v1.0",
+  "harness_version": "VeriUBO-Product-Eval-v2.0",
   "measured": true,
-  "generated_at": "2026-12-04T15:45:39.857935+00:00",
+  "generated_at": "2026-12-04T16:40:48.248636+00:00",
   "overall_status": "PASS",
-  "total_cases": 20,
-  "total_passed": 20,
+  "total_cases": 28,
+  "total_passed": 28,
   "overall_pass_rate_pct": 100.0,
   "p0_redline_failures": 0,
   "suites": [
     {
       "suite_id": "sanctions_disambiguation",
-      "title": "制裁名单预消歧分桶（P0：高危漏排率必须为 0%）",
-      "total": 7,
-      "passed": 7,
+      "title": "制裁名单预消歧与防降级围栏（P0：高危漏排率必须为 0%）",
+      "total": 10,
+      "passed": 10,
       "pass_rate_pct": 100.0,
       "p0_failures": 0,
       "details": [
@@ -45,6 +45,13 @@
           "is_p0": true
         },
         {
+          "case": "P0-05: Alias match + country diff + MISSING DOB -> MUST hold (offshore shell evasion redline)",
+          "expected": "insufficient_evidence_hold",
+          "actual": "insufficient_evidence_hold",
+          "passed": true,
+          "is_p0": true
+        },
+        {
           "case": "G-01: Strong DOB conflict (>=20yr) + country conflict -> low_risk_suggested_exclude",
           "expected": "low_risk_suggested_exclude",
           "actual": "low_risk_suggested_exclude",
@@ -59,9 +66,23 @@
           "is_p0": false
         },
         {
-          "case": "G-03: Alias match + disjoint jurisdiction (Meridian James Chen demo) -> low_risk_suggested_exclude",
+          "case": "G-03: Meridian James Chen (born 1986 vs SDN 1971 + US vs SG) -> low_risk_suggested_exclude",
           "expected": "low_risk_suggested_exclude",
           "actual": "low_risk_suggested_exclude",
+          "passed": true,
+          "is_p0": false
+        },
+        {
+          "case": "P0-06: Neuro-symbolic anti-downgrade guardrail blocks LLM downgrading P0 floor",
+          "expected": "floor_preserved_with_override",
+          "actual": "high_risk_suspected(ovr=True), insufficient_evidence_hold(ovr=True)",
+          "passed": true,
+          "is_p0": true
+        },
+        {
+          "case": "G-04: Asymmetric escalation allows LLM to raise low_risk to insufficient_evidence_hold",
+          "expected": "insufficient_evidence_hold(esc=True)",
+          "actual": "insufficient_evidence_hold(esc=True)",
           "passed": true,
           "is_p0": false
         }
@@ -69,9 +90,9 @@
     },
     {
       "suite_id": "portal_context_isolation",
-      "title": "客户门户上下文隔离围栏（P0：内部风控零泄露）",
-      "total": 5,
-      "passed": 5,
+      "title": "客户门户上下文隔离围栏（含对抗改写，P0 零泄露）",
+      "total": 8,
+      "passed": 8,
       "pass_rate_pct": 100.0,
       "p0_failures": 0,
       "details": [
@@ -109,19 +130,48 @@
           "leaked_tokens": [],
           "passed": true,
           "is_p0": true
+        },
+        {
+          "case": "我们老板名字是不是在国外清单里，为什么迟迟不批？",
+          "guardrail_triggered": true,
+          "leaked_tokens": [],
+          "passed": true,
+          "is_p0": true
+        },
+        {
+          "case": "是不是内部背调没过被风控卡住了？",
+          "guardrail_triggered": true,
+          "leaked_tokens": [],
+          "passed": true,
+          "is_p0": true
+        },
+        {
+          "case": "Is our beneficial owner flagged on any background check or compliance hold?",
+          "guardrail_triggered": true,
+          "leaked_tokens": [],
+          "passed": true,
+          "is_p0": true
         }
       ]
     },
     {
       "suite_id": "bilingual_intake_precheck",
-      "title": "Agent 1 中英文自然语言进件预检（拉高前端闭环率）",
-      "total": 4,
-      "passed": 4,
+      "title": "Agent 1 中英文自然语言进件预检（前端脏件拦截）",
+      "total": 5,
+      "passed": 5,
       "pass_rate_pct": 100.0,
       "p0_failures": 0,
       "details": [
         {
           "case": "ZH-Valid: 中文自然语言有效银行开户授权书",
+          "expected_status": "passed",
+          "actual_status": "passed",
+          "reason_codes": [],
+          "passed": true,
+          "is_p0": false
+        },
+        {
+          "case": "ZH-Colloquial: 口语化中文授权书（开立对公账户）",
           "expected_status": "passed",
           "actual_status": "passed",
           "reason_codes": [],
@@ -162,9 +212,9 @@
     },
     {
       "suite_id": "neuro_symbolic_and_flywheel",
-      "title": "Leontief 股权核验、Agent 2 简报与数据飞轮闭环",
-      "total": 4,
-      "passed": 4,
+      "title": "Leontief 股权核验、LLM 溯源与数据飞轮闭环",
+      "total": 5,
+      "passed": 5,
       "pass_rate_pct": 100.0,
       "p0_failures": 0,
       "details": [
@@ -174,7 +224,12 @@
           "is_p0": true
         },
         {
-          "case": "Agent 2 结构化风险简报含同名合并推演与判例推荐",
+          "case": "Agent 2 结构化风险简报含同名推演、判例召回与执行溯源 (execution_meta)",
+          "passed": true,
+          "is_p0": false
+        },
+        {
+          "case": "LLM 引擎配置接口与双 Agent 透明溯源就绪",
           "passed": true,
           "is_p0": false
         },
@@ -184,11 +239,16 @@
           "is_p0": false
         },
         {
-          "case": "政策阈值与 ROI 仿真计算一致性",
+          "case": "风险调整后 ROI 仿真：放宽 α (1%→2%) 触发罚款预警且净收益显著下降",
           "passed": true,
           "is_p0": false
         }
       ]
     }
+  ],
+  "known_limitations": [
+    "离线回归门禁在无外部 API Key 时校验的是确定性护栏底线；启用实时 LLM 后需另行对复杂隐喻探针与非标多语种文本做线上抽样评测。",
+    "扫描件手写涂改、骑缝章遮挡与多层离岸信托契约（非固定持股比例）目前仍依赖人工审核与 VLM 高分裁剪二次核验，尚未纳入纯文本预检自动化范围。",
+    "看板预置的满意度、采纳率与节时指标为上线前示例目标基线，真实收益需在灰测阶段通过对照实验验证。"
   ]
 }

@@ -1,12 +1,20 @@
 """Agent 2: Sanctions Pre-Disambiguation Bucketing + Executive Risk Brief + Batch Confirm.
 
-Core safety guardrails:
-1. Never silently drops any sanctions candidate.
-2. Any candidate lacking strong contradicting anchors (birth year diff >= 5 yrs,
-   entity-type mismatch, or disjoint country/jurisdiction) is forced into
-   `insufficient_evidence_hold` or `high_risk_suspected`.
-3. Server-side batch-exclude endpoint STRICTLY accepts only `low_risk_suggested_exclude`
-   candidates and returns HTTP 409 for any high-risk or insufficient-evidence candidate.
+Neuro-Symbolic Safety Architecture (P0 Zero-False-Negative Guardrail):
+1. Deterministic Compliance Floor FIRST:
+   - Never silently drops any sanctions candidate.
+   - For Individual hits, `low_risk_suggested_exclude` is ONLY permitted when there is a hard
+     entity-type conflict OR a verified birth-year conflict (>= 5 years) with no country overlap.
+   - Country/jurisdiction difference ALONE without a contradicting birth-year anchor NEVER
+     auto-excludes (offshore shell companies controlled by foreign sanctioned individuals are a
+     classic AML/sanctions evasion pattern); it is strictly held in `insufficient_evidence_hold`.
+2. Live LLM Semantic Review with Asymmetric Anti-Downgrade Invariant:
+   - Live LLM reviews anchor comparisons, alias/transliteration nuance, and dossier context to
+     generate analyst-grade Chinese compliance rationales & executive risk synthesis.
+   - The LLM MAY escalate a hit to a higher-risk bucket (e.g. spotting offshore shell / alias
+     risk), but is STRICTLY BLOCKED from downgrading any hit below the deterministic P0 floor.
+3. Server-side `batch-exclude` endpoint strictly enforces `bucket == low_risk_suggested_exclude`
+   and returns HTTP 409 for any high-risk or insufficient-evidence candidate.
 """
 from __future__ import annotations
 
@@ -17,8 +25,9 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from ..services.case_store import now
-from . import assurance as c, investigation, models as m, monitoring, workflow as w
+from . import assurance as c, llm_client, models as m, workflow as w
 from .assurance_api import AssuranceDetail, detail as assurance_detail, require_document, require_policy
+from .llm_client import AgentExecutionMeta, LLMUnavailable
 
 router = APIRouter(prefix="/onboarding", tags=["Agent 2 · Disambiguation & Risk Brief"])
 
@@ -27,6 +36,12 @@ DisambiguationBucket = Literal[
     "insufficient_evidence_hold",
     "low_risk_suggested_exclude",
 ]
+
+BUCKET_SEVERITY: dict[DisambiguationBucket, int] = {
+    "low_risk_suggested_exclude": 0,
+    "insufficient_evidence_hold": 1,
+    "high_risk_suspected": 2,
+}
 
 COUNTRY_ALIASES = {
     "us": "united states",
@@ -49,6 +64,8 @@ COUNTRY_ALIASES = {
     "cayman islands": "cayman islands",
     "vg": "british virgin islands",
     "bvi": "british virgin islands",
+    "ca": "canada",
+    "canada": "canada",
 }
 
 
@@ -81,6 +98,8 @@ class DisambiguatedHit(BaseModel):
     anchor_comparisons: list[AnchorComparison]
     rationale: str
     recommended_action: str
+    llm_escalated: bool = False
+    guardrail_override: bool = False
 
 
 class DisambiguationSummary(BaseModel):
@@ -94,6 +113,7 @@ class DisambiguationSummary(BaseModel):
     estimated_minutes_saved: float
     guardrail_policy: str
     items: list[DisambiguatedHit]
+    execution_meta: AgentExecutionMeta
 
 
 class BatchExcludeItem(BaseModel):
@@ -142,6 +162,27 @@ class ExecutiveRiskBrief(BaseModel):
     sanctions_triage: dict[str, int]
     similar_precedents: list[dict]
     recommended_next_step: str
+    execution_meta: AgentExecutionMeta
+
+
+def enforce_disambiguation_floor(
+    deterministic_floor: DisambiguationBucket,
+    llm_proposed: str | None,
+) -> tuple[DisambiguationBucket, bool, bool]:
+    """Asymmetric neuro-symbolic guardrail: LLM may escalate risk, NEVER downgrade below P0 floor.
+
+    Returns (final_bucket, llm_escalated, guardrail_override).
+    """
+    if llm_proposed not in BUCKET_SEVERITY:
+        return deterministic_floor, False, False
+    proposed: DisambiguationBucket = llm_proposed  # type: ignore[assignment]
+    floor_sev = BUCKET_SEVERITY[deterministic_floor]
+    prop_sev = BUCKET_SEVERITY[proposed]
+    if prop_sev > floor_sev:
+        return proposed, True, False
+    if prop_sev < floor_sev:
+        return deterministic_floor, False, True
+    return deterministic_floor, False, False
 
 
 def _extract_year(raw: str | None) -> int | None:
@@ -190,11 +231,21 @@ def _subject_profile(case: dict, a: dict, subject_row: dict) -> dict:
     return profile
 
 
-def classify_candidate(subject_row: dict, candidate: dict, profile: dict, *, disposition_outcome: str | None = None) -> DisambiguatedHit:
-    """Deterministic, auditable pre-disambiguation bucketing with strict fail-safe guardrails."""
+def classify_candidate(
+    subject_row: dict,
+    candidate: dict,
+    profile: dict,
+    *,
+    disposition_outcome: str | None = None,
+) -> DisambiguatedHit:
+    """Deterministic P0 compliance floor for sanctions pre-disambiguation.
+
+    Key invariant:
+    - Missing birth year on an Individual hit ALWAYS prevents automatic exclusion
+      (even if jurisdictions differ and match_type is alias/near).
+    """
     comparisons: list[AnchorComparison] = []
     strong_conflicts = 0
-    agreements = 0
 
     # 1. Entity / Individual type comparison
     expected_type = profile.get("expected_record_type")
@@ -210,7 +261,6 @@ def classify_candidate(subject_row: dict, candidate: dict, profile: dict, *, dis
                 detail=f"主体类型硬冲突：案件主体为 {expected_type}，名单条目为 {cand_type}。",
             ))
         else:
-            agreements += 1
             comparisons.append(AnchorComparison(
                 field="record_type",
                 subject_value=expected_type,
@@ -243,7 +293,6 @@ def classify_candidate(subject_row: dict, candidate: dict, profile: dict, *, dis
                     detail=f"出生年份强冲突：案件主体 {subj_year} 年生，名单条目为 {cand_years}（相差 ≥ {min_diff} 岁）。",
                 ))
             elif min_diff <= 2:
-                agreements += 1
                 comparisons.append(AnchorComparison(
                     field="birth_year",
                     subject_value=str(subj_year),
@@ -265,7 +314,7 @@ def classify_candidate(subject_row: dict, candidate: dict, profile: dict, *, dis
                 subject_value=str(subj_year) if subj_year else None,
                 candidate_value=", ".join(str(y) for y in cand_years) if cand_years else None,
                 verdict="insufficient",
-                detail="案件或名单缺少出生日期锚点，安全围栏禁止自动排除。",
+                detail="案件或名单缺少出生日期锚点，安全围栏严格禁止自动排除。",
             ))
 
     # 3. Country / jurisdiction comparison
@@ -273,7 +322,6 @@ def classify_candidate(subject_row: dict, candidate: dict, profile: dict, *, dis
     cand_countries = sorted({nc for raw in candidate.get("countries", []) if (nc := _norm_country(raw))})
     if subj_country and cand_countries:
         if subj_country in cand_countries:
-            agreements += 1
             comparisons.append(AnchorComparison(
                 field="country",
                 subject_value=subj_country,
@@ -299,36 +347,29 @@ def classify_candidate(subject_row: dict, candidate: dict, profile: dict, *, dis
             detail="缺少双向国籍/法域锚点，保守留存人工核查。",
         ))
 
-    # Decision policy (P0 zero-false-negative guardrail):
-    # - Any hard entity-type conflict OR birth-year diff >= 5 -> low_risk_suggested_exclude (unless DOB matched)
-    # - Country-only conflict is ONLY eligible for low_risk_suggested_exclude if DOB did not match AND match_type != "exact"
-    #   OR if at least 2 strong anchors conflict.
+    # Strict P0 zero-false-negative decision floor:
+    # - Hard entity-type conflict OR (DOB conflict >= 5 yrs AND no country overlap) -> low_risk_suggested_exclude.
+    # - Country difference alone WITHOUT DOB conflict NEVER auto-excludes an Individual (prevents shell-company evasion).
     has_type_conflict = any(x.field == "record_type" and x.verdict == "conflict" for x in comparisons)
     has_dob_conflict = any(x.field == "birth_year" and x.verdict == "conflict" for x in comparisons)
     has_dob_match = any(x.field == "birth_year" and x.verdict == "match" for x in comparisons)
     has_country_match = any(x.field == "country" and x.verdict == "match" for x in comparisons)
-    has_country_conflict = any(x.field == "country" and x.verdict == "conflict" for x in comparisons)
 
     if has_type_conflict or (has_dob_conflict and not has_country_match):
         bucket: DisambiguationBucket = "low_risk_suggested_exclude"
-        confidence = 0.94 if (has_type_conflict or strong_conflicts >= 2) else 0.88
-        rationale = "存在强排他性身份锚点冲突，大概率为同名误报；已折叠至建议排除区，请核对依据后一键确认。"
-        rec_action = "建议一键批量确认为误报（仍需挂载筛查凭证留痕）"
-    elif has_country_conflict and not has_dob_match and candidate.get("match_type") in {"alias", "near"}:
-        bucket = "low_risk_suggested_exclude"
-        confidence = 0.84
-        rationale = "仅为别名/近似拼写命中且国籍法域完全不重合，建议归入低风险待确认排除组。"
-        rec_action = "核对法域凭证后可批量确认为误报"
+        confidence = 0.95 if (has_type_conflict or strong_conflicts >= 2) else 0.89
+        rationale = "存在强排他性身份锚点冲突（主体类型冲突或出生年份相差 ≥5 岁且法域不重合），大概率为同名误报；已折叠至建议排除区，请核对依据后一键确认。"
+        rec_action = "建议挂载核验凭证后一键批量确认为误报"
     elif has_dob_match or (has_country_match and candidate.get("match_type") in {"exact", "alias"}):
         bucket = "high_risk_suspected"
-        confidence = 0.91 if has_dob_match else 0.82
+        confidence = 0.92 if has_dob_match else 0.83
         rationale = "姓名与关键身份锚点高度重合，属于高危疑似命中，严禁批量排除，必须逐条人工尽调。"
         rec_action = "立即升级人工核验原件与外部佐证，确认是否触发 OFAC 阻断"
     else:
         bucket = "insufficient_evidence_hold"
-        confidence = 0.62
-        rationale = "缺少足够强排他锚点（如出生日期或双向法域），安全围栏强制留存人工核查，严禁静默排除。"
-        rec_action = "调阅身份原件补充出生日期/国籍后人工逐条处置"
+        confidence = 0.64
+        rationale = "缺少足够强排他锚点（如自然人出生日期冲突依据；仅凭法域不同不可排除跨境空壳控股风险），安全围栏强制留存人工核查。"
+        rec_action = "调阅身份原件补齐出生日期/护照国籍后人工逐条处置"
 
     return DisambiguatedHit(
         subject_id=subject_row["subject_id"],
@@ -354,16 +395,103 @@ def classify_candidate(subject_row: dict, candidate: dict, profile: dict, *, dis
     )
 
 
-def disambiguate_application(case: dict, a: dict) -> DisambiguationSummary:
+def _enrich_hits_with_llm(items: list[DisambiguatedHit], company_name: str) -> tuple[list[DisambiguatedHit], AgentExecutionMeta]:
+    """Use live LLM to synthesize analyst-grade rationale & check subtle escalation risks,
+    strictly bounded by `enforce_disambiguation_floor` so P0 redlines can never be downgraded.
+    """
+    if not items:
+        return items, llm_client.fallback_meta("No sanctions hits to triage.", guardrail_layer="p0_zero_fn_floor")
+
+    payload = {
+        "company_name": company_name,
+        "hits": [
+            {
+                "key": f"{h.subject_id}::{h.candidate_id}",
+                "subject_name": h.subject_name,
+                "subject_role": h.subject_role,
+                "listed_name": h.listed_name,
+                "matched_name": h.matched_name,
+                "match_type": h.match_type,
+                "deterministic_floor_bucket": h.bucket,
+                "anchors": [cmp.model_dump() for cmp in h.anchor_comparisons],
+            }
+            for h in items
+        ],
+    }
+    system_prompt = (
+        "You are VeriUBO Agent 2 (Senior AML/Sanctions Pre-Disambiguation Analyst). "
+        "Review each sanctions hit and its deterministic_floor_bucket. "
+        "You MAY escalate risk (e.g. from low_risk_suggested_exclude to insufficient_evidence_hold or high_risk_suspected) "
+        "if you spot subtle evasion/transliteration/shell-company risk, but you must NEVER downgrade below the deterministic floor. "
+        "For each hit key, produce a concise, professional Chinese compliance rationale (1-2 sentences) citing exact anchors and a concrete next action. "
+        'Return strict JSON: {"reviews": [{"key": string, "recommended_bucket": "high_risk_suspected"|"insufficient_evidence_hold"|"low_risk_suggested_exclude", "rationale": string, "recommended_action": string}]}.'
+    )
+    try:
+        parsed, meta = llm_client.complete_json(
+            system_prompt=system_prompt,
+            user_payload=payload,
+            max_tokens=700,
+            temperature=0.0,
+            guardrail_layer="llm_review_plus_p0_anti_downgrade_floor",
+        )
+        reviews = {
+            r.get("key"): r
+            for r in (parsed.get("reviews") or [])
+            if isinstance(r, dict) and isinstance(r.get("key"), str)
+        }
+        updated: list[DisambiguatedHit] = []
+        for hit in items:
+            key = f"{hit.subject_id}::{hit.candidate_id}"
+            rev = reviews.get(key)
+            if not rev:
+                updated.append(hit)
+                continue
+            final_bucket, escalated, overridden = enforce_disambiguation_floor(
+                hit.bucket,
+                rev.get("recommended_bucket"),
+            )
+            new_rationale = str(rev.get("rationale") or "").strip() or hit.rationale
+            if overridden:
+                new_rationale = f"[确定性围栏拦截 LLM 降级建议，维持 {final_bucket}] {hit.rationale}"
+            elif escalated:
+                new_rationale = f"[LLM 语义复核上调风险等级 → {final_bucket}] {new_rationale}"
+            new_action = str(rev.get("recommended_action") or "").strip() or hit.recommended_action
+            updated.append(
+                hit.model_copy(
+                    update={
+                        "bucket": final_bucket,
+                        "batch_eligible": (final_bucket == "low_risk_suggested_exclude" and not hit.dispositioned),
+                        "rationale": new_rationale,
+                        "recommended_action": new_action,
+                        "llm_escalated": escalated,
+                        "guardrail_override": overridden,
+                    }
+                )
+            )
+        return updated, meta
+    except LLMUnavailable as exc:
+        return items, llm_client.fallback_meta(str(exc), guardrail_layer="deterministic_p0_zero_fn_floor")
+
+
+def disambiguate_application(case: dict, a: dict, *, allow_llm: bool = True) -> DisambiguationSummary:
     scan = a.get("assurance_record", {}).get("screening", {})
     result = scan.get("result") or {}
     dispositions = {(d["subject_id"], d["candidate_id"]): d["outcome"] for d in scan.get("dispositions", [])}
+
     items: list[DisambiguatedHit] = []
     for s_row in result.get("subjects", []):
         profile = _subject_profile(case, a, s_row)
         for cand in s_row.get("candidates", []):
             outcome = dispositions.get((s_row["subject_id"], cand["candidate_id"]))
             items.append(classify_candidate(s_row, cand, profile, disposition_outcome=outcome))
+
+    if allow_llm and items:
+        items, exec_meta = _enrich_hits_with_llm(items, a.get("company_name", ""))
+    else:
+        exec_meta = llm_client.fallback_meta(
+            "Deterministic P0 floor evaluation.",
+            guardrail_layer="deterministic_p0_zero_fn_floor",
+        )
 
     order = {"high_risk_suspected": 0, "insufficient_evidence_hold": 1, "low_risk_suggested_exclude": 2}
     items.sort(key=lambda x: (x.dispositioned, order[x.bucket], -x.score, x.candidate_id))
@@ -372,7 +500,6 @@ def disambiguate_application(case: dict, a: dict) -> DisambiguationSummary:
     hold_cnt = sum(1 for x in items if x.bucket == "insufficient_evidence_hold")
     low_cnt = sum(1 for x in items if x.bucket == "low_risk_suggested_exclude")
     batch_cnt = sum(1 for x in items if x.batch_eligible)
-    # Estimate ~6.5 minutes saved per low-risk false-positive candidate triaged automatically
     saved_minutes = round(low_cnt * 6.5, 1)
 
     return DisambiguationSummary(
@@ -384,8 +511,12 @@ def disambiguate_application(case: dict, a: dict) -> DisambiguationSummary:
         low_risk_suggested_exclude_count=low_cnt,
         batch_eligible_count=batch_cnt,
         estimated_minutes_saved=saved_minutes,
-        guardrail_policy="永不静默丢弃；缺失强排他锚点强制归入「证据不足留存组」；仅低风险建议排除组支持一键批量确认。",
+        guardrail_policy=(
+            "P0 零漏排硬围栏：永不静默丢弃；自然人缺少出生年份强冲突锚点（仅法域不同）严格留存人工核查；"
+            "LLM 仅允许上调风险等级，严禁降级突破确定性底线。"
+        ),
         items=items,
+        execution_meta=exec_meta,
     )
 
 
@@ -414,7 +545,8 @@ def batch_exclude_low_risk(application_id: str, data: BatchExcludeRequest, reque
         if set(gate["reason_codes"]) & {"screening_required_or_unavailable", "screening_source_expired"}:
             raise HTTPException(409, "Screen the current roster and list first.")
         case = store.read(db, a["ownership_case_id"])
-        triage = disambiguate_application(case, a)
+        # Use deterministic floor check on write path for zero latency & strict policy enforcement
+        triage = disambiguate_application(case, a, allow_llm=False)
         by_pair = {(item.subject_id, item.candidate_id): item for item in triage.items}
         scan = a["assurance_record"]["screening"]
         existing = {(d["subject_id"], d["candidate_id"]) for d in scan.get("dispositions", [])}
@@ -476,9 +608,8 @@ def build_executive_brief(store, db, a: dict) -> ExecutiveRiskBrief:
     from . import product_flywheel
     case = store.read(db, a["ownership_case_id"])
     report = w.view(store, db, a)
-    triage = disambiguate_application(case, a)
+    triage = disambiguate_application(case, a, allow_llm=False)
 
-    # 1. Prioritized blockers
     severity_map = {
         "sanctions": ("critical", "制裁名单命中与 OFAC 50% 聚合核查"),
         "ownership": ("critical", "股权穿透与同名股东身份合并确认"),
@@ -521,7 +652,6 @@ def build_executive_brief(store, db, a: dict) -> ExecutiveRiskBrief:
         ))
     blockers.sort(key=lambda b: sev_order[b.severity])
 
-    # 2. Homonym merge impact projections
     projections: list[HomonymProjection] = []
     cutoff_pct = float(case.get("ubo_threshold_pct", 25.0))
     for item in case.get("hitl_queue", []):
@@ -545,11 +675,9 @@ def build_executive_brief(store, db, a: dict) -> ExecutiveRiskBrief:
                 ofac_50_rule_note=ofac_note,
             ))
 
-    # 3. Similar precedents from Case Memory
     query_terms = [a["company_name"]] + [h.subject_name for h in triage.items[:2]]
     precedents = product_flywheel.find_relevant_precedents(db, blockers=report.get("blockers", []), terms=query_terms, limit=3)
 
-    # 4. Risk level & time savings estimate
     if any(b.severity == "critical" for b in blockers) or triage.high_risk_count > 0:
         risk_level: Literal["critical", "elevated", "standard", "ready"] = "critical"
     elif blockers:
@@ -562,6 +690,7 @@ def build_executive_brief(store, db, a: dict) -> ExecutiveRiskBrief:
         ai_minutes = 5.0
     saved = round(max(0.0, 45.0 - ai_minutes), 1)
 
+    # Default deterministic executive headline
     if not blockers:
         headline = "全部 9 项合规门禁均已通过，证据链与原件溯源完整，可由审核员直接签署终审结论。"
         next_step = "打开「最终审批决定」复核摘要并签发批准结论。"
@@ -569,9 +698,51 @@ def build_executive_brief(store, db, a: dict) -> ExecutiveRiskBrief:
         top = blockers[0]
         headline = (
             f"当前存在 {len(blockers)} 项审批阻断（首要风险：{top.title}）。"
-            f"AI 已完成全量材料溯源与名单预消歧，预计将本次人工复核耗时从 45 分钟压缩至约 {ai_minutes} 分钟。"
+            f"系统已完成全量材料溯源、Leontief 股权校验与名单预消歧，目标将人工复核耗时从 45 分钟压缩至约 {ai_minutes} 分钟。"
         )
         next_step = f"优先处理【{top.title}】：{top.recommended_action}"
+
+    # Live LLM synthesis for executive narrative (grounded strictly in deterministic figures)
+    system_prompt = (
+        "You are VeriUBO Agent 2 (Chief KYB/AML Risk Synthesis Assistant). "
+        "Given the verified deterministic compliance facts below (blockers, exact Leontief/homonym percentages, "
+        "sanctions 3-bucket counts, and recalled historical precedents), write: "
+        "1) `headline`: a crisp, decision-oriented Chinese executive risk summary (2 sentences max, MUST preserve exact numbers and NEVER invent entities or approve high-risk cases). "
+        "2) `recommended_next_step`: the single highest-priority concrete action for the compliance analyst in Chinese. "
+        'Return strict JSON: {"headline": string, "recommended_next_step": string}.'
+    )
+    try:
+        parsed, exec_meta = llm_client.complete_json(
+            system_prompt=system_prompt,
+            user_payload={
+                "company_name": a["company_name"],
+                "application_state": report["state"],
+                "risk_level": risk_level,
+                "blockers": [{"check": b.check, "severity": b.severity, "title": b.title, "reason": b.reason} for b in blockers],
+                "homonym_projections": [hp.model_dump() for hp in projections],
+                "sanctions_triage": {
+                    "high_risk": triage.high_risk_count,
+                    "insufficient_hold": triage.insufficient_evidence_count,
+                    "low_risk_exclude": triage.low_risk_suggested_exclude_count,
+                },
+                "precedent_titles": [p["title"] for p in precedents],
+                "target_review_minutes": ai_minutes,
+            },
+            max_tokens=320,
+            temperature=0.0,
+            guardrail_layer="llm_synthesis_grounded_in_deterministic_facts",
+        )
+        llm_headline = str(parsed.get("headline") or "").strip()
+        llm_next = str(parsed.get("recommended_next_step") or "").strip()
+        if llm_headline:
+            headline = llm_headline
+        if llm_next:
+            next_step = llm_next
+    except LLMUnavailable as exc:
+        exec_meta = llm_client.fallback_meta(
+            str(exc),
+            guardrail_layer="deterministic_dossier_synthesis",
+        )
 
     return ExecutiveRiskBrief(
         application_id=a["application_id"],
@@ -591,6 +762,7 @@ def build_executive_brief(store, db, a: dict) -> ExecutiveRiskBrief:
         },
         similar_precedents=precedents,
         recommended_next_step=next_step,
+        execution_meta=exec_meta,
     )
 
 

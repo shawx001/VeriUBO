@@ -32,6 +32,7 @@ from .onboarding.party_identity import router as identity_router
 from .onboarding.client_portal import router as portal_router
 from .onboarding.intake_concierge import router as concierge_router
 from .onboarding.disambiguation_agent import router as disambiguation_router
+from .onboarding.llm_client import get_public_config as get_llm_public_config, router as llm_router
 from .onboarding import product_flywheel
 from .onboarding.product_flywheel import router as flywheel_router
 
@@ -79,8 +80,17 @@ def create_app(data_dir=None):
             app.state.investigator.close()
 
     app = FastAPI(title="VeriUBO", version=VERSION, lifespan=lifespan)
-    app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-                       allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:5175",
+            "http://127.0.0.1:5175",
+        ],
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+    )
     api = APIRouter(prefix=PREFIX)
 
     @app.exception_handler(KeyError)
@@ -90,8 +100,10 @@ def create_app(data_dir=None):
     @api.get("/health", response_model=s.HealthResponse)
     def health():
         gpu, gib = gpu_info()
+        llm_cfg = get_llm_public_config()
+        llm_label = f"{llm_cfg.provider}:{llm_cfg.model}" if llm_cfg.configured else "deterministic-fallback (configure API key for live LLM)"
         return {"status": "ok", "mode": "cpu_verifier", "gpu_name": gpu, "vram_gb": gib, "version": VERSION,
-                "models_loaded": {"ocr": "none (seeded evidence replay)", "vlm": "none", "verifier": "leontief-cpu-m1"}}
+                "models_loaded": {"ocr": "seeded evidence replay", "vlm": llm_label, "verifier": "leontief-cpu-m1"}}
 
     @api.get("/cases", response_model=s.CaseListResponse)
     def list_cases():
@@ -225,6 +237,7 @@ def create_app(data_dir=None):
     api.include_router(portal_router)
     api.include_router(concierge_router)
     api.include_router(disambiguation_router)
+    api.include_router(llm_router)
     api.include_router(flywheel_router)
     app.include_router(api)
     return app

@@ -240,9 +240,22 @@ export const ExecutiveBriefCard: React.FC<{
             <span className={`px-2 py-0.5 rounded-[2px] border text-[10px] font-mono ${badgeTone}`}>
               {brief.risk_level.toUpperCase()}
             </span>
+            {brief.execution_meta && (
+              <span
+                className={`px-2 py-0.5 rounded-[2px] border text-[10px] font-mono ${
+                  brief.execution_meta.engine === 'live_llm'
+                    ? 'bg-emerald-50 text-[#14532D] border-[#14532D]/30'
+                    : 'bg-white text-[#6B665C] border-[#D4CCB8]'
+                }`}
+              >
+                {brief.execution_meta.engine === 'live_llm'
+                  ? `Live LLM · ${brief.execution_meta.model} · ${brief.execution_meta.latency_ms}ms`
+                  : '确定性综合兜底 · 可在右上角接入 LLM'}
+              </span>
+            )}
             <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#14532D]">
               <Clock className="w-3 h-3" />
-              预计人工复核 {brief.estimated_ai_assisted_minutes} 分（省 {brief.minutes_saved} 分）
+              目标人工复核 ~{brief.estimated_ai_assisted_minutes} 分（较 45 分基线省 {brief.minutes_saved} 分）
             </span>
           </div>
           <p className="text-xs text-[#2B2823] leading-relaxed">{brief.headline}</p>
@@ -434,9 +447,22 @@ export const SanctionsDisambiguationCard: React.FC<{
     <div className="rounded-[4px] border border-[#0B1220]/20 bg-[#FAF8F3] p-4 space-y-3.5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <div className="text-xs font-semibold text-[#0B1220] flex items-center gap-2">
+          <div className="text-xs font-semibold text-[#0B1220] flex flex-wrap items-center gap-2">
             <Bot className="w-4 h-4 text-[#9A6B2F]" />
             Agent 2 · 制裁名单智能预消歧分桶（防警报疲劳 + 0 漏排围栏）
+            {summary.execution_meta && (
+              <span
+                className={`px-2 py-0.5 rounded-[2px] border text-[10px] font-mono font-normal ${
+                  summary.execution_meta.engine === 'live_llm'
+                    ? 'bg-emerald-50 text-[#14532D] border-[#14532D]/30'
+                    : 'bg-white text-[#6B665C] border-[#D4CCB8]'
+                }`}
+              >
+                {summary.execution_meta.engine === 'live_llm'
+                  ? `Live LLM (${summary.execution_meta.model}) + P0 防降级硬护栏`
+                  : '确定性 P0 硬护栏（未配置 LLM Key）'}
+              </span>
+            )}
           </div>
           <p className="text-[11px] text-[#524E46]">{summary.guardrail_policy}</p>
         </div>

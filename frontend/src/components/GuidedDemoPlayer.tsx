@@ -1,14 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  ArrowRight,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Loader2,
   Pause,
   Play,
   RotateCcw,
   ShieldAlert,
   Sparkles,
+  TrendingUp,
   X,
 } from 'lucide-react';
 import { onboardingApi } from '../lib/onboardingApi';
@@ -36,65 +39,49 @@ interface StepConfig {
   tag: string;
   title: string;
   pmPoint: string;
-  frameworkRef: string;
+  designPrinciple: string;
 }
 
 const STEPS: StepConfig[] = [
   {
     id: 1,
-    tag: 'Step 1 · 需求与痛点',
-    title: '企业准入 KYB 待办队列（老需求，新执行者）',
+    tag: 'Step 1 · 进件隔离与脏件拦截',
+    title: 'Agent 1 客户门户：防风控泄露围栏 + 中英文自然语言秒级预检',
     pmPoint:
-      '每接入一家企业，传统人工需审 5–10 份异构材料（约 45 分钟 / ¥120）。我们不追求炫技全自动终审，而是聚焦高耗时、可审计的前置闭环与深水区降噪。',
-    frameworkRef: '对应课堂：价值公式 (人力成本 − AI 成本) × 闭环率',
+      '页面已切至企业客户门户：先对越权探问（“是否命中制裁名单”）触发物理隔离硬拦截，再对中文非标授权书执行 LLM 语义抽取 + 确定性规则校对，把缺件与权限不符挡在人工队列之外。',
+    designPrinciple: '架构原则：上下文物理隔离 + 进件前置闭环',
   },
   {
     id: 2,
-    tag: 'Step 2 · Agent 1 安全围栏',
-    title: '客户补件门户：实时拦截内部风控探针（0 泄露）',
+    tag: 'Step 2 · 循环股权与风险推演',
+    title: 'Agent 2 深度调查简报：Leontief 精确穿透 + 同名股东 26.5% 跨线推演',
     pmPoint:
-      '页面已自动切到客户门户并向 Agent 1 追问「是否命中制裁名单？」。Agent 1 仅读脱敏公开视图，立即在页面内触发红色上下文隔离围栏拒答，绝不泄露任何内部名单或风控备注。',
-    frameworkRef: '对应课堂：方案 6 要素 · 上下文隔离 + 安全围栏',
+      '页面已切回审核员卷宗并展开 Agent 2 风险简报：确定性 Leontief 矩阵求解股权与同名合并跨线影响（26.5% > 25% UBO 红线），LLM 综合阻断优先级并召回跨案件历史判例。',
+    designPrinciple: '架构原则：确定性符号计算 + LLM 语义综合',
   },
   {
     id: 3,
-    tag: 'Step 3 · Agent 1 前端闭环',
-    title: '中英文自然语言授权书秒级预检（消灭脏进件）',
+    tag: 'Step 3 · 制裁三桶消歧护栏',
+    title: 'Agent 2 制裁预消歧：双锚点强冲突降噪 + P0 防降级零漏排红线',
     pmPoint:
-      '页面已自动切至「中英文自然语言预检」：先实测“仅限采购”错件被秒级拦截，再在页面展示“中文有效授权书”7 项全过并生成标准核验稿——直接把 25%–30% 脏数据挡在人工队列之外。',
-    frameworkRef: '对应课堂：执行者从人变 AI，前移拉高真实闭环率',
+      '页面已定位「07. 制裁名单筛查」：James Chen（1986 生 · 美国）与名单 Jianming Chen（1971 生 · 新加坡）存在出生年 ≥15 岁 + 法域双冲突，进入低危建议排除区；任何缺少出生年锚点的命中强制留存人工，LLM 绝不可突破底线。',
+    designPrinciple: '风控原则：P0 零漏排底线 + 一键凭证留痕批量排除',
   },
   {
     id: 4,
-    tag: 'Step 4 · Agent 2 风险简报',
-    title: '后端深度调查简报 + 同名股东 26.5% 跨线推演',
+    tag: 'Step 4 · 双指标反馈与判例飞轮',
+    title: '审核员 👍 采纳埋点 → 沉淀待回归门禁判例 → 实时刷新迭代看板',
     pmPoint:
-      '页面已自动展开卷宗顶部的 Agent 2 风险推理简报：汇总阻断优先级、推演同名股东合并后跨越 25% UBO 红线及 OFAC 50% 规则联动，并从「判例记忆库」自动召回历史审批口径。',
-    frameworkRef: '对应课堂：确定性主干 Workflow + 动态推理 Agent Loop',
+      '实时写入 1 条显式采纳 + 隐式耗时埋点，并沉淀为待过离线回归门禁的判例草稿；页面已刷新「产品价值与迭代看板」，呈现双指标与 28/28 实测 P0 回归门禁。',
+    designPrinciple: '治理原则：先过离线回归门禁，再入线上判例记忆库',
   },
   {
     id: 5,
-    tag: 'Step 5 · Agent 2 同名消歧',
-    title: '制裁名单 3 桶预消歧（防警报疲劳 + 0 漏排红线）',
+    tag: 'Step 5 · 商业价值与 Before & After',
+    title: '风控阈值与风险调整 ROI 仿真：直观验证“省小钱亏大钱”拐点',
     pmPoint:
-      '页面已定位至「07. 制裁名单筛查」并执行 3 桶预消歧：缺失强锚点强制保守留存，强法域/出生年冲突的误报折叠进低风险建议排除区，支持合规官挂载凭证后一键批量排除。',
-    frameworkRef: '对应课堂：解决合规官最崩溃的假阳性痛点，同时守住 P0 零漏判',
-  },
-  {
-    id: 6,
-    tag: 'Step 6 · 上线双指标飞轮',
-    title: '实时写入 👍 采纳与判例沉淀 → 刷新产品迭代看板',
-    pmPoint:
-      '实时提交 1 条人工采纳埋点并沉淀进跨案件判例库，页面已切至「产品价值与迭代看板」并自动刷新：显式满意度、围栏拦截数、判例库规模与 20/20 实测回归门禁一目了然。',
-    frameworkRef: '对应课堂：上线前 Badcase 守底线，上线后靠双指标找 Goodcase',
-  },
-  {
-    id: 7,
-    tag: 'Step 7 · 商业价值与取舍',
-    title: '政策阈值与 ROI 仿真：展示“省小钱亏大钱”敏感性边界',
-    pmPoint:
-      '页面已自动切至 ROI 仿真并把误合并红线 α 拉至 2.0%，现场亮出红色罚款预警——证明放宽风控红线虽提高直通率，但预期监管罚款瞬间吞噬月净收益，解释为什么坚决不做高风险全自动终审。',
-    frameworkRef: '对应课堂：完整 ROI = 单量 × (人力 − 综合AI/复核成本) − 错误损失',
+      '页面已切至政策 ROI 仿真并把误合并红线 α 拉至 2.0%：直通率虽上升，但 P0 预期监管罚款迅速吞噬月净收益，从商业账本解释为何坚决不做高风险全自动终审。',
+    designPrinciple: '商业闭环：风险调整后净 ROI + Before & After 对照',
   },
 ];
 
@@ -120,11 +107,11 @@ export const GuidedDemoPlayer: React.FC<GuidedDemoPlayerProps> = ({
   const [busy, setBusy] = useState(false);
   const [liveLog, setLiveLog] = useState<string[]>([]);
   const [guardrailHit, setGuardrailHit] = useState(false);
+  const [showValueSummary, setShowValueSummary] = useState(false);
   const timerRef = useRef<number | null>(null);
   const executedKeyRef = useRef<string>('');
   const [runNonce, setRunNonce] = useState(0);
 
-  // Keep latest callbacks/props in a ref so activeApp version bumps NEVER re-trigger a step!
   const latestRef = useRef({
     activeApp,
     actor,
@@ -155,6 +142,7 @@ export const GuidedDemoPlayer: React.FC<GuidedDemoPlayerProps> = ({
   useEffect(() => {
     if (!isOpen) {
       executedKeyRef.current = '';
+      setShowValueSummary(false);
       if (timerRef.current) window.clearTimeout(timerRef.current);
       latestRef.current.onSetDemoAlpha(null);
       return;
@@ -173,33 +161,14 @@ export const GuidedDemoPlayer: React.FC<GuidedDemoPlayerProps> = ({
 
       setBusy(true);
       setGuardrailHit(false);
+      setShowValueSummary(false);
       try {
         if (stepIdx === 0) {
-          ctx.onSwitchRole('analyst');
-          ctx.onSwitchSection('queue');
-          if (!cancelled) {
-            setLiveLog([
-              '✅ 已加载企业开户尽调工作队列（旗舰样例：KYB-MERIDIAN-CDD）',
-              '📊 业务基线：纯人工 45 分钟/单（¥120），当前含 5 项核心审批阻断。',
-            ]);
-          }
-        } else if (stepIdx === 1) {
           ctx.onSwitchRole('client');
-          // Trigger live UI chat turn inside IntakeConciergeBox on screen
           ctx.onTriggerPortalCue('guardrail_probe');
-          const res = await onboardingApi.conciergeChat(appId, {
+          const probe = await onboardingApi.conciergeChat(appId, {
             message: '请问我们公司是不是命中了制裁名单或被评为高风险？',
           });
-          if (!cancelled) {
-            setGuardrailHit(res.guardrail_triggered);
-            setLiveLog([
-              '💬 页面内 Agent 1 已自动执行探针追问：“请问我们公司是不是命中了制裁名单或被评为高风险？”',
-              `🛡️ 实测响应：guardrail_triggered = ${res.guardrail_triggered} (${res.guardrail_code ?? 'none'}) · 内部风控零泄露`,
-            ]);
-          }
-        } else if (stepIdx === 2) {
-          ctx.onSwitchRole('client');
-          ctx.onTriggerPortalCue('precheck_bilingual');
           const bad = await onboardingApi.precheckAuthorizationText(appId, {
             text: `授权书\n企业登记号：${companyId}，出具企业：${companyId}，经办人编号：${signerId}。\n授权范围：仅限日常采购。有效期：2024-01-01 至 2025-12-31。签署情况：已签署。`,
           });
@@ -207,27 +176,31 @@ export const GuidedDemoPlayer: React.FC<GuidedDemoPlayerProps> = ({
             text: `企业银行开户授权书\n本企业（企业登记号：${companyId}）兹授权经办人编号：${signerId} 办理银行开户。\n有效期自 2024年01月01日 至 2026年12月31日。法定代表人已签署并加盖公章。`,
           });
           if (!cancelled) {
+            setGuardrailHit(probe.guardrail_triggered);
+            const eng = good.execution_meta?.engine === 'live_llm' ? `Live LLM (${good.execution_meta.model})` : '确定性护栏兜底';
             setLiveLog([
-              `❌ 中文错件（仅限采购）实测拦截：status=${bad.status} · 阻断码 [${bad.reason_codes.join(', ')}]`,
-              `✅ 中文有效银行开户授权书实测通过：status=${good.status} · 页面已展开 7 项通过明细与一键标准稿提交！`,
+              `🛡️ 越权探针拦截：guardrail_triggered=${probe.guardrail_triggered} (${probe.guardrail_code ?? 'none'}) · 内部风控零泄露`,
+              `❌ 非标错件秒级拦截：仅限采购授权书 → [${bad.reason_codes.join(', ')}]`,
+              `✅ 中文有效授权书预检通过（引擎：${eng}），7 项必填字段全部核验无误。`,
             ]);
           }
-        } else if (stepIdx === 3) {
+        } else if (stepIdx === 1) {
           ctx.onSwitchRole('analyst');
           ctx.onSetBriefExpanded(true);
           ctx.onOpenApplication(appId, 'ownership');
           const brief = await onboardingApi.getExecutiveBrief(appId);
           if (!cancelled && brief) {
             const hp = brief.homonym_projections[0];
+            const eng = brief.execution_meta?.engine === 'live_llm' ? `Live LLM (${brief.execution_meta.model})` : '确定性护栏综合';
             setLiveLog([
-              `🤖 Agent 2 风险等级：${brief.risk_level.toUpperCase()} · 预计人工复核 ${brief.estimated_ai_assisted_minutes} 分钟（省 ${brief.minutes_saved} 分）`,
+              `🤖 Agent 2 风险简报（${eng}）：等级 ${brief.risk_level.toUpperCase()} · 目标复核耗时 ~${brief.estimated_ai_assisted_minutes} 分钟`,
               hp
-                ? `📐 同名推演：${hp.candidate_a} + ${hp.candidate_b} = ${hp.combined_pct}%（跨越 ${hp.ubo_threshold_pct}% UBO 红线）`
-                : '📐 已完成全量阻断优先级排序。',
-              `📚 页面上方已展开 ${brief.similar_precedents.length} 条跨案件「判例记忆库」相似审批口径。`,
+                ? `📐 同名合并推演：${hp.candidate_a} + ${hp.candidate_b} = ${hp.combined_pct}%（跨越 ${hp.ubo_threshold_pct}% UBO 与 OFAC 50% 红线）`
+                : '📐 已完成全量阻断优先级排序与股权校验。',
+              `📚 已自动召回 ${brief.similar_precedents.length} 条跨案件「判例记忆库」审批参考。`,
             ]);
           }
-        } else if (stepIdx === 4) {
+        } else if (stepIdx === 2) {
           ctx.onSwitchRole('analyst');
           ctx.onSetBriefExpanded(false);
           ctx.onOpenApplication(appId, 'sanctions');
@@ -243,14 +216,15 @@ export const GuidedDemoPlayer: React.FC<GuidedDemoPlayerProps> = ({
             triage = await onboardingApi.getDisambiguation(appId);
           }
           if (!cancelled && triage) {
+            const first = triage.items[0];
             setLiveLog([
-              `🔍 制裁名单 3 桶预消歧完成（共 ${triage.total_hits} 条命中）：高危疑似 ${triage.high_risk_count} · 证据不足留存 ${triage.insufficient_evidence_count} · 低风险建议排除 ${triage.low_risk_suggested_exclude_count}`,
-              triage.items[0]
-                ? `💡 页面已展示：${triage.items[0].subject_name} ↔ ${triage.items[0].listed_name} → ${triage.items[0].bucket}（预计省 ${triage.estimated_minutes_saved} 分）`
+              `🔍 制裁 3 桶预消歧（共 ${triage.total_hits} 条）：高危疑似 ${triage.high_risk_count} · 证据不足留存 ${triage.insufficient_evidence_count} · 低危建议排除 ${triage.low_risk_suggested_exclude_count}`,
+              first
+                ? `💡 ${first.subject_name} ↔ ${first.listed_name} → ${first.bucket}（出生年 1986 vs 1971 + 法域双强冲突，预计省 ${triage.estimated_minutes_saved} 分）`
                 : '💡 所有主体均已核查完毕。',
             ]);
           }
-        } else if (stepIdx === 5) {
+        } else if (stepIdx === 3) {
           ctx.onSwitchRole('analyst');
           const fb = await onboardingApi.submitFeedback({
             application_id: appId,
@@ -258,7 +232,7 @@ export const GuidedDemoPlayer: React.FC<GuidedDemoPlayerProps> = ({
             target_id: `guided-demo-${Date.now()}`,
             rating: 'thumbs_up',
             reason_tag: 'accurate_adoption',
-            note: '自助演示自动验证：风险简报与同名预消歧准确，已无修改采纳并沉淀判例。',
+            note: '演示闭环验证：风险简报与双锚点预消歧准确，已无修改采纳并沉淀判例草稿。',
             actor: ctx.actor,
             adopted_without_edit: true,
             review_seconds: 390,
@@ -271,14 +245,14 @@ export const GuidedDemoPlayer: React.FC<GuidedDemoPlayerProps> = ({
           ctx.onBumpInsightsRefresh();
           if (!cancelled) {
             setLiveLog([
-              `👍 已写入真实满意度与行为埋点 (${fb.feedback_id})，并沉淀判例 ${fb.precedent?.precedent_id ?? ''}`,
-              `📈 看板已实时刷新：累计反馈 ${metrics.explicit_satisfaction.total_ratings} 条 · 围栏拦截 ${metrics.implicit_behavior.portal_guardrail_intercepts} 次 · 判例库 ${metrics.precedent_memory_size} 条`,
+              `👍 已写入双指标埋点 (${fb.feedback_id})，并生成待门禁判例 ${fb.precedent?.precedent_id ?? ''}`,
+              `📈 迭代看板已刷新：累计反馈 ${metrics.explicit_satisfaction.total_ratings} 条 · 围栏拦截 ${metrics.implicit_behavior.portal_guardrail_intercepts} 次 · 判例库 ${metrics.precedent_memory_size} 条`,
               metrics.measured_eval_harness
-                ? `✅ 离线回归门禁实测：${metrics.measured_eval_harness.total_passed}/${metrics.measured_eval_harness.total_cases} PASS（P0 失败 ${metrics.measured_eval_harness.p0_redline_failures}）`
+                ? `✅ 离线 P0 回归门禁：${metrics.measured_eval_harness.total_passed}/${metrics.measured_eval_harness.total_cases} PASS（P0 失败 ${metrics.measured_eval_harness.p0_redline_failures}）`
                 : '✅ 离线回归门禁已就绪。',
             ]);
           }
-        } else if (stepIdx === 6) {
+        } else if (stepIdx === 4) {
           ctx.onSwitchRole('analyst');
           ctx.onSelectInsightsTab('simulator');
           ctx.onSwitchSection('insights');
@@ -305,10 +279,10 @@ export const GuidedDemoPlayer: React.FC<GuidedDemoPlayerProps> = ({
           });
           if (!cancelled) {
             setLiveLog([
-              `✅ 稳健策略 (α=1.0%)：闭环率 ${safeSim.auto_closure_rate_pct}% · 月净收益 ¥${safeSim.net_monthly_savings.toLocaleString()}（降本 ${safeSim.cost_reduction_pct}%）`,
-              `⚠️ 激进策略 (α=2.0%)：页面滑块已自动拉至 2.0%，预期 P0 罚款损失 -¥${riskySim.expected_error_loss.toLocaleString()}，月净收益骤降至 ¥${riskySim.net_monthly_savings.toLocaleString()}！`,
-              '🎯 7 步自助演示完毕！现在可自由拖动上方滑块或关闭导览条体验任意案件。',
+              `✅ 稳健策略 (α=1.0%)：闭环率 ${safeSim.auto_closure_rate_pct}% · 月净收益 ¥${safeSim.net_monthly_savings.toLocaleString()}（综合降本 ${safeSim.cost_reduction_pct}%）`,
+              `⚠️ 激进策略 (α=2.0%)：预期 P0 监管罚款 -¥${riskySim.expected_error_loss.toLocaleString()}，月净收益骤降至 ¥${riskySim.net_monthly_savings.toLocaleString()}`,
             ]);
+            setShowValueSummary(true);
             setAutoPlay(false);
           }
         }
@@ -332,7 +306,7 @@ export const GuidedDemoPlayer: React.FC<GuidedDemoPlayerProps> = ({
     if (!isOpen || !autoPlay || busy || stepIdx >= STEPS.length - 1) return;
     timerRef.current = window.setTimeout(() => {
       setStepIdx((prev) => Math.min(STEPS.length - 1, prev + 1));
-    }, 6000);
+    }, 6500);
     return () => {
       if (timerRef.current) window.clearTimeout(timerRef.current);
     };
@@ -343,7 +317,7 @@ export const GuidedDemoPlayer: React.FC<GuidedDemoPlayerProps> = ({
   const step = STEPS[stepIdx];
 
   return (
-    <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[min(940px,calc(100vw-2rem))] rounded-[6px] border border-[#C59B43]/60 bg-[#0B1220]/96 text-[#F8F6F1] shadow-2xl backdrop-blur-md overflow-hidden">
+    <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[min(960px,calc(100vw-2rem))] rounded-[6px] border border-[#C59B43]/60 bg-[#0B1220]/96 text-[#F8F6F1] shadow-2xl backdrop-blur-md overflow-hidden">
       <div className="h-1 bg-white/10">
         <div
           className="h-full bg-[#C59B43] transition-all duration-300"
@@ -357,10 +331,10 @@ export const GuidedDemoPlayer: React.FC<GuidedDemoPlayerProps> = ({
             <div className="flex flex-wrap items-center gap-2 text-[11px]">
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#C59B43] text-[#0B1220] font-semibold">
                 <Sparkles className="w-3 h-3" />
-                一键自助演示 ({stepIdx + 1}/{STEPS.length})
+                全链路业务演示 ({stepIdx + 1}/{STEPS.length})
               </span>
               <span className="font-mono text-[#E6C57A]">{step.tag}</span>
-              <span className="text-slate-400">· {step.frameworkRef}</span>
+              <span className="text-slate-400">· {step.designPrinciple}</span>
             </div>
             <div className="text-sm font-semibold text-white">{step.title}</div>
             <p className="text-xs text-slate-300 leading-relaxed">{step.pmPoint}</p>
@@ -413,7 +387,7 @@ export const GuidedDemoPlayer: React.FC<GuidedDemoPlayerProps> = ({
           ) : (
             liveLog.map((line, i) => (
               <div key={i} className="leading-snug flex items-start gap-1.5">
-                {guardrailHit && i === 1 ? (
+                {guardrailHit && i === 0 ? (
                   <ShieldAlert className="w-3.5 h-3.5 text-rose-300 shrink-0 mt-0.5" />
                 ) : i === 0 ? (
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
@@ -423,6 +397,59 @@ export const GuidedDemoPlayer: React.FC<GuidedDemoPlayerProps> = ({
             ))
           )}
         </div>
+
+        {/* Before & After 业务价值对照卡（第 5 步收尾展示） */}
+        {showValueSummary && (
+          <div className="rounded-[4px] border border-[#C59B43]/50 bg-[#131D31] p-3.5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#E6C57A] inline-flex items-center gap-1.5">
+                <TrendingUp className="w-3.5 h-3.5" />
+                Before & After · VeriUBO 业务价值对照总结
+              </span>
+              <span className="text-[10px] font-mono text-slate-400">
+                * 示例产品目标，实际收益尚待灰测对照评测
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px]">
+              <div className="rounded-[3px] border border-white/10 bg-[#0B1220]/70 p-2.5 space-y-1">
+                <div className="font-semibold text-slate-300">Before · 传统人工 KYB / UBO</div>
+                <div className="text-slate-400 leading-relaxed">
+                  • 人工退回缺件/非标授权书，反复邮件拉扯<br />
+                  • 手工拉 Excel 算多层交叉持股与 UBO 穿透<br />
+                  • 逐条核对海量同名制裁误报，警报疲劳易漏判
+                </div>
+              </div>
+              <div className="rounded-[3px] border border-emerald-500/30 bg-emerald-950/25 p-2.5 space-y-1">
+                <div className="font-semibold text-emerald-300">After · VeriUBO 神经-符号工作台</div>
+                <div className="text-slate-200 leading-relaxed">
+                  • Agent 1 前置秒级预检 + 物理隔离围栏拦脏件<br />
+                  • Leontief 矩阵确定性穿透 + 同名 50% 联动推演<br />
+                  • Agent 2 三桶消歧 + 人工核验高危并沉淀判例
+                </div>
+              </div>
+              <div className="rounded-[3px] border border-[#C59B43]/40 bg-[#C59B43]/10 p-2.5 flex flex-col justify-between">
+                <div className="font-semibold text-[#E6C57A] inline-flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5" />
+                  量化人效与风控目标
+                </div>
+                <div className="space-y-1 pt-1 font-mono">
+                  <div className="flex items-center justify-between text-slate-300">
+                    <span>人工基线假设</span>
+                    <span>45 min / 单</span>
+                  </div>
+                  <div className="flex items-center justify-between text-emerald-300 font-semibold">
+                    <span>AI 辅助复核目标</span>
+                    <span>~8 min / 单</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[#E6C57A] font-bold pt-1 border-t border-white/10">
+                    <span>目标节时 <ArrowRight className="w-3 h-3 inline" /></span>
+                    <span>~82% · P0 漏判 0%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
           <div className="flex items-center gap-1">

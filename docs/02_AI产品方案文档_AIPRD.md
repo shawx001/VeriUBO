@@ -1,6 +1,6 @@
 # VeriUBO 企业开户合规（KYB / UBO）Agent · AI 产品方案文档（AI-PRD）
 
-> **文档定位**：按 AIPM 标准方案设计方法论（**人工最佳实践 Full Trace → 价值与 MVP 边界 → 编排/动作/标准/工具/围栏/上下文 6 要素 → 主动「不做」取舍 → 3 分钟演示动线**）沉淀的完整产品方案，与本地可运行项目 [`VeriUBO`](../README.md) 代码一一对应。
+> **文档定位**：完整沉淀 VeriUBO 的产品方案设计（**人工最佳实践 Full Trace → 业务价值与 MVP 边界 → 编排/动作/标准/工具/围栏/上下文 6 要素 → 主动「不做」取舍 → 全链路演示与 Before & After 对照**），与 [`VeriUBO`](../README.md) 前后端源码一一对应。
 
 ---
 
@@ -51,22 +51,22 @@ flowchart LR
   - **Agent 2（调查与消歧）**：同名误报排查、跨源矛盾归因与阻断优先级推理需要动态整合多维证据与历史判例。
 
 ### 2. 原子动作清单与强 Schema 标准
-- **Agent 1 原子动作**：`concierge_chat`（公开问答 + 替代材料推荐）、`precheck_natural_authorization`（双语 7 字段抽取 + 确定性校验 + 标准稿生成）；
-- **Agent 2 原子动作**：`inspect_*`（9 项只读核查，受 `step_budget=20` 与工具白名单约束）、`disambiguate_application`（输出强 Schema `DisambiguatedHit`，含 `bucket`、`confidence`、`anchor_comparisons`）、`batch_exclude_low_risk`（受限批量处置）、`build_executive_brief`（输出 `ExecutiveRiskBrief`，含阻断排序、同名推演与历史判例）。
+- **Agent 1 原子动作**：`concierge_chat`（三层上下文隔离公开问答 + 替代材料推荐）、`precheck_natural_authorization`（实时 LLM 双语/口语化 7 字段抽取 + 确定性规则校验 + 标准稿生成）；全部返回 `execution_meta` 透明执行溯源；
+- **Agent 2 原子动作**：`inspect_*`（9 项只读核查，受 `step_budget=20` 与工具白名单约束）、`disambiguate_application`（输出强 Schema `DisambiguatedHit`，含 `bucket`、`confidence`、`anchor_comparisons`、`llm_escalated`、`guardrail_override`）、`batch_exclude_low_risk`（受限批量处置）、`build_executive_brief`（输出 `ExecutiveRiskBrief`，含阻断排序、同名推演、历史判例与 `execution_meta`）。
 
 ### 3. 工具与知识体系分工（Rules / Tools / Memory / Eval）
 | 能力类型 | 负责任务 | 对应代码实现 |
 | :--- | :--- | :--- |
 | **确定性数学与规则工具** | 循环股权 Leontief 求解、OFAC 50% 聚合、日期/权限规则、SHA-256 完整性 | `ubo_verifier/leontief.py`、`ofac_ownership.py`、`authority.py` |
 | **外部数据源工具** | OFAC SDN 官方 XML 同步与 24h 新鲜度校验、GLEIF LEI 工商查册 | `sanctions.py`、`registry_check.py` |
-| **受限推理与双语解析** | 双语非标授权书抽取、制裁命中 3 桶预消歧、调查简报推理、本地模型自动降级 | `intake_concierge.py`、`disambiguation_agent.py`、`planner.py` |
+| **实时 LLM 语义与规划引擎** | 多语种/口语化授权书结构化抽取、隐蔽语义探针识别、制裁命中语义复核与风险简报综合、规划工具选择（支持 OpenAI / DeepSeek / 通义千问 / Gemini / Ollama，无 Key 时自动透明降级） | `llm_client.py`、`intake_concierge.py`、`disambiguation_agent.py`、`planner.py` |
 | **组织判例记忆库** | 跨案件相似合规判例检索与人工纠偏沉淀 | `product_flywheel.py` (`precedent_memory`) |
 
 ### 4. 安全围栏（Guardrails · 4 道硬防线）
-1. **客户门户上下文隔离围栏**：Agent 1 探测到询问制裁、OFAC、PEP、高风险或内部备注时，强制触发 `internal_compliance_isolation` 拒答，且底层仅读取脱敏 `portal_view`，确保 **0 内部信息泄露**；
-2. **制裁消歧永不静默丢弃围栏**：候选条目缺失出生年/法域强冲突锚点时，强制落入 `insufficient_evidence_hold`；服务端 `batch-exclude` 接口对任何非 `low_risk_suggested_exclude` 条目直接返回 **HTTP 409 拒绝**；
+1. **客户门户三层上下文隔离围栏**：底层仅读取脱敏 `portal_view`（物理隔离），叠加前置硬拦截、实时 LLM 语义探针分类与输出泄露词扫描，确保对任何直接或改写探问均 **0 内部风控信息泄露**；
+2. **制裁消歧 P0 零漏排与防降级围栏**：自然人候选条目只要缺失出生年冲突锚点（即使仅法域不同且为别名命中）一律强制落入 `insufficient_evidence_hold`；实时 LLM 仅允许单向上调风险等级，严禁降级突破确定性底线（`enforce_disambiguation_floor`）；服务端 `batch-exclude` 接口对非 `low_risk_suggested_exclude` 条目直接返回 **HTTP 409 拒绝**；
 3. **证据强绑定与可审计留痕围栏**：股权边强制绑定原件页码与 BBox 坐标；每次处置、批量排除和最终审批均写入版本乐观锁事务并支持带 SHA-256 + HMAC-SHA256 签名的审计包导出；
-4. **步数预算与模型不可用降级围栏**：后端调查循环硬限制 `step_budget=20`，`local_llm` 异常时自动记录事件并安全降级到 `rules` 编排。
+4. **步数预算与模型不可用降级围栏**：后端调查循环硬限制 `step_budget=20`；当实时 LLM（OpenAI / DeepSeek / 通义千问 / Gemini / 本地 Ollama）未配置或超时不可用时，系统自动安全降级至确定性硬护栏模式，并在前端卡片通过 `execution_meta` 如实标注当前执行引擎。
 
 ### 5. 上下文设计（Context Isolation）
 - **客户门户上下文（Public Scope）**：仅包含当前申请公开基础信息、待补材料清单与上次预检公开错误码，严禁注入任何内部风险与名单字段；
@@ -85,8 +85,12 @@ flowchart LR
 
 ---
 
-## 五、3 分钟产品 Demo 黄金演示动线（面试 / 过稿剧本）
+## 五、5 步全链路产品演示动线与 Before & After 价值对照
 
-1. **第 1 分钟（前端闭环 · Agent 1）**：切到右上角「**企业客户门户**」→ 在 **Agent 1 进件引导助手**先点红色按钮测试「*我们是不是命中制裁名单？*」（演示**安全围栏秒级拦截零泄露**）→ 切「中英文自然语言预检」，先填“中文仅限采购”看实时拦截，再填“中文有效授权书”一键预检通过并生成标准稿提交。
-2. **第 2 分钟（深水区提效 · Agent 2 + 数学底座）**：切回「**经办分析员**」打开 `KYB-MERIDIAN-CDD` 卷宗 → 看顶部 **Agent 2 风险推理简报**（同名股东 26.5% 跨线推演 + 历史判例召回）→ 进「制裁名单筛查」看 **3 桶预消歧**，点击**一键批量确认排除低风险同名误报并沉淀判例** → 点击 **👍 准确采纳 / 👎 纠偏打标** → 切入「股权穿透图」演示合并 `James Chen` 与 `J. Chen` 触发 Leontief 重算。
-3. **第 3 分钟（商业价值与迭代飞轮）**：切到顶栏「**产品价值与迭代看板**」→ 看到刚才点的 👍/👎、批量排除数与新增判例**实时刷新** + **20/20 实测回归门禁全绿** → 切「**政策阈值与 ROI 仿真**」，把误合并红线 α 从 1% 拖到 2%，现场展示**红色罚款预警吞噬月净收益**，完美收官！
+> 可点击工作台顶栏 **「配置 LLM」** 实时接入任意大模型 API（或保持确定性护栏模式对照），再点击 **「全链路演示」** 一键自动演练以下 5 步闭环：
+
+1. **Step 1（进件隔离与脏件拦截 · Agent 1）**：切至「企业客户门户」→ 测试向 Agent 1 追问“是否命中制裁名单”（触发三层上下文隔离围栏，**0 内部信息泄露**）→ 实测中文“仅限采购”错件秒级拦截，以及中文有效授权书 7 项要素全过与一键标准稿提交。
+2. **Step 2（循环股权与风险简报 · Agent 2 + Leontief）**：切回「经办分析员」打开 `KYB-MERIDIAN-CDD` → 展开顶部 **Agent 2 深度调查简报**（实时 LLM 综合 + Leontief 确定性穿透），直观呈现同名股东合并后 **26.5% 跨越 25% UBO 红线与 OFAC 50% 联动**，并自动召回跨案件历史判例。
+3. **Step 3（制裁三桶消歧与 P0 零漏排护栏 · Agent 2）**：定位「07. 制裁名单筛查」→ 展示 `James Chen（1986 生 · 美国）↔ Jianming Chen（1971 生 · 新加坡）` 基于**出生年相差 15 岁 + 法域双强冲突**归入低危建议排除区（缺 DOB 锚点强制留存人工，LLM 严禁降级突破 P0 底线），支持一键挂载凭证批量排除。
+4. **Step 4（双指标反馈与判例数据飞轮）**：实时写入 1 条 👍 准确采纳埋点并沉淀待回归门禁判例草稿 → 自动跳转「产品价值与迭代看板」查看双指标刷新、**28/28 实测 P0 回归门禁全绿**及「评测边界声明与下阶段迭代项」。
+5. **Step 5（风险调整 ROI 仿真与 Before & After 对照）**：切至「政策阈值与 ROI 仿真」将误合并红线 α 拉至 2.0%，现场触发红色罚款预警展示“省小钱亏大钱”拐点，并弹出 **Before & After 业务价值对照卡**（传统人工假设 45 min/单 → VeriUBO 辅助目标 ~8 min/单，目标节时 ~82%，示例产品目标待灰测对照评测）。

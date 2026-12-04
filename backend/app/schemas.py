@@ -97,6 +97,7 @@ class OwnershipEntity(WireModel):
     kind: EntityKind
     jurisdiction: str | None = None
     registry_id: str | None = None
+    dob: str | None = None
     is_control_prong: bool | None = None
     control_role: str | None = None
     aliases: list[str] | None = None

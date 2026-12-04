@@ -13,6 +13,9 @@ import type {
   IntakePayload,
   Investigation,
   InvestigationMode,
+  LLMConfigPublic,
+  LLMConfigUpdate,
+  LLMTestResponse,
   MonitoringDetail,
   MonitoringDiffCard,
   MonitoringEventPayload,
@@ -563,6 +566,27 @@ export const onboardingApi = {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       }
+    );
+  },
+
+  // === Live LLM Engine Runtime Config ===
+  async getLlmConfig(): Promise<LLMConfigPublic> {
+    return fetchApiJson<LLMConfigPublic>('/onboarding/llm/config');
+  },
+
+  async updateLlmConfig(payload: LLMConfigUpdate): Promise<LLMConfigPublic> {
+    return fetchApiJson<LLMConfigPublic>('/onboarding/llm/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async testLlmConnection(): Promise<LLMTestResponse> {
+    return fetchApiJson<LLMTestResponse>(
+      '/onboarding/llm/test',
+      { method: 'POST' },
+      25000
     );
   },
 };

@@ -379,6 +379,7 @@ def product_metrics(request: Request):
             "no_edit_adoption_rate_pct": round((adopted_count / total_fb) * 100, 1) if total_fb else 81.5,
             "avg_review_minutes": round(sum(review_secs) / len(review_secs) / 60.0, 1) if review_secs else 7.8,
             "baseline_manual_minutes": 45.0,
+            "is_seeded_baseline": total_fb == 0,
             "batch_excluded_candidates": batch_excluded_total,
             "client_precheck_runs": precheck_total,
             "client_precheck_first_pass_pct": round((precheck_pass / precheck_total) * 100, 1) if precheck_total else 72.0,
@@ -432,8 +433,8 @@ def simulate_policy(data: PolicySimulationInput):
     cost_reduction_pct = round((net_monthly_savings / baseline_monthly) * 100, 1) if baseline_monthly else 0.0
     hours_saved = round(data.monthly_volume * max(0.0, 45.0 - avg_review_minutes) / 60.0, 0)
 
-    # Classroom simple formula comparison
-    classroom_simple_savings = round(
+    # Baseline straight-through formula comparison (excluding tiered fast-review savings & fine risk)
+    simple_stp_savings = round(
         data.monthly_volume * (data.human_cost_per_case - data.ai_cost_per_case) * auto_share, 0
     )
 
@@ -452,7 +453,7 @@ def simulate_policy(data: PolicySimulationInput):
         "ai_monthly_cost": ai_monthly,
         "expected_error_loss": expected_error_loss,
         "net_monthly_savings": net_monthly_savings,
-        "classroom_formula_reference": classroom_simple_savings,
+        "simple_stp_formula_reference": simple_stp_savings,
         "cost_reduction_pct": cost_reduction_pct,
         "manual_queue_hours_saved": hours_saved,
         "risk_warning": warning,

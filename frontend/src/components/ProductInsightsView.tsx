@@ -179,7 +179,7 @@ export const ProductInsightsView: React.FC<ProductInsightsViewProps> = ({
               </div>
               <div className="text-[11px] text-[#6B665C] mt-1">
                 {sat?.is_seeded_baseline
-                  ? '演示基线值 · 去卷宗点 👍/👎 即实时刷新'
+                  ? '示例目标基线（待对照评测）· 点 👍/👎 即实时切换实测值'
                   : `实时采集：${sat?.thumbs_up} 赞 / ${sat?.thumbs_down} 踩`}
               </div>
             </div>
@@ -193,6 +193,7 @@ export const ProductInsightsView: React.FC<ProductInsightsViewProps> = ({
                 {beh ? `${beh.no_edit_adoption_rate_pct.toFixed(1)}%` : '—'}
               </div>
               <div className="text-[11px] text-[#14532D] mt-1">
+                {beh?.is_seeded_baseline ? '示例目标基线 · ' : ''}
                 批量排除误报：{beh?.batch_excluded_candidates ?? 0} 条 · 门户自检：{beh?.client_precheck_runs ?? 0} 次
               </div>
             </div>
@@ -206,7 +207,8 @@ export const ProductInsightsView: React.FC<ProductInsightsViewProps> = ({
                 {beh ? `${beh.avg_review_minutes.toFixed(1)} 分钟` : '—'}
               </div>
               <div className="text-[11px] text-[#9A6B2F] mt-1">
-                较纯人工基线 45 分钟压缩约{' '}
+                {beh?.is_seeded_baseline ? '示例目标（待灰测验证）· ' : ''}
+                较纯人工假设 45 分钟压缩约{' '}
                 {beh ? `${Math.round(((45 - beh.avg_review_minutes) / 45) * 100)}%` : '—'}
               </div>
             </div>
@@ -255,30 +257,42 @@ export const ProductInsightsView: React.FC<ProductInsightsViewProps> = ({
             </div>
 
             {harness && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-                {harness.suites.map((suite) => (
-                  <div
-                    key={suite.suite_id}
-                    className="rounded-[3px] border border-[#E3DDD0] bg-[#FAF8F3] p-3.5 space-y-1.5"
-                  >
-                    <div className="text-xs font-semibold text-[#0B1220] leading-snug">
-                      {suite.title}
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {harness.suites.map((suite) => (
+                    <div
+                      key={suite.suite_id}
+                      className="rounded-[3px] border border-[#E3DDD0] bg-[#FAF8F3] p-3.5 space-y-1.5"
+                    >
+                      <div className="text-xs font-semibold text-[#0B1220] leading-snug">
+                        {suite.title}
+                      </div>
+                      <div className="flex items-center justify-between text-xs font-mono">
+                        <span className="text-[#14532D] font-bold">
+                          {suite.passed}/{suite.total} ({suite.pass_rate_pct}%)
+                        </span>
+                        <span
+                          className={
+                            suite.p0_failures === 0 ? 'text-[#6B665C]' : 'text-[#9F1239] font-bold'
+                          }
+                        >
+                          P0失败: {suite.p0_failures}
+                        </span>
+                      </div>
                     </div>
-                    <div className="flex items-center justify-between text-xs font-mono">
-                      <span className="text-[#14532D] font-bold">
-                        {suite.passed}/{suite.total} ({suite.pass_rate_pct}%)
-                      </span>
-                      <span
-                        className={
-                          suite.p0_failures === 0 ? 'text-[#6B665C]' : 'text-[#9F1239] font-bold'
-                        }
-                      >
-                        P0失败: {suite.p0_failures}
-                      </span>
+                  ))}
+                </div>
+                {harness.known_limitations && harness.known_limitations.length > 0 && (
+                  <div className="rounded-[3px] border border-[#D4CCB8] bg-[#FAF8F3] px-3.5 py-2.5 text-[11px] text-[#524E46] space-y-1">
+                    <div className="font-semibold text-[#0B1220]">
+                      评测边界声明与下一阶段迭代项（PM 透明披露）
                     </div>
+                    {harness.known_limitations.map((lim, i) => (
+                      <div key={i}>• {lim}</div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                )}
+              </>
             )}
           </div>
 
@@ -486,7 +500,7 @@ export const ProductInsightsView: React.FC<ProductInsightsViewProps> = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm font-semibold text-[#0B1220]">
                 <TrendingUp className="w-4 h-4 text-[#14532D]" />
-                商业价值测算结果（课上公式 vs 扣减风险损失的完整 ROI）
+                风险调整后商业价值仿真（示例经济学模型）
               </div>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#FAF8F3] border border-[#E3DDD0] text-[#6B665C]">
                 单案纯人工 ¥{simInput.human_cost_per_case} · AI ¥{simInput.ai_cost_per_case}
@@ -557,8 +571,8 @@ export const ProductInsightsView: React.FC<ProductInsightsViewProps> = ({
                     </span>
                   </div>
                   <div className="text-[11px] text-[#6B665C] pt-1">
-                    参考：若按课上简化公式 N × (人力 − AI) × 闭环率估算为 ¥
-                    {simResult.classroom_formula_reference.toLocaleString()} / 月（未计分层快审提效与风险罚款扣减）。
+                    对照参考：仅按基础直通率公式 N × (人力 − AI) × 闭环率估算为 ¥
+                    {simResult.simple_stp_formula_reference.toLocaleString()} / 月（未计分层快审提效与 P0 监管罚款扣减；参数为示例模型假设，供策略敏感性分析）。
                   </div>
                 </div>
               </>

@@ -668,7 +668,47 @@ export interface MonitoringReviewPayload {
   disposition: MonitoringDisposition;
 }
 
-// === AIPM Product Upgrades: Agent 1, Agent 2, Flywheel & ROI Simulator ===
+// === AI Agent Provenance & Live LLM Engine Configuration ===
+export interface AgentExecutionMeta {
+  engine: 'live_llm' | 'deterministic_fallback';
+  provider: string;
+  model: string;
+  latency_ms: number;
+  prompt_tokens?: number | null;
+  completion_tokens?: number | null;
+  guardrail_layer: string;
+  fallback_reason?: string | null;
+}
+
+export interface LLMConfigPublic {
+  enabled: boolean;
+  configured: boolean;
+  provider: 'openai_compatible' | 'gemini';
+  base_url: string;
+  model: string;
+  api_key_masked?: string | null;
+  timeout_sec: number;
+  active_agents: string[];
+  config_hint: string;
+}
+
+export interface LLMConfigUpdate {
+  enabled: boolean;
+  provider: 'openai_compatible' | 'gemini';
+  base_url: string;
+  api_key?: string | null;
+  model: string;
+  timeout_sec?: number;
+}
+
+export interface LLMTestResponse {
+  ok: boolean;
+  provider: string;
+  model: string;
+  latency_ms: number;
+  message: string;
+}
+
 export interface ConciergeResponse {
   agent_name: string;
   reply: string;
@@ -679,6 +719,7 @@ export interface ConciergeResponse {
   alternative_evidence_options: string[];
   suggested_quick_questions: string[];
   context_boundary_note: string;
+  execution_meta?: AgentExecutionMeta;
 }
 
 export interface TextPrecheckFinding {
@@ -699,6 +740,7 @@ export interface TextPrecheckResponse {
   guidance_summary: string;
   alternative_evidence_options: string[];
   canonical_template_preview?: string | null;
+  execution_meta?: AgentExecutionMeta;
 }
 
 export type DisambiguationBucket =
@@ -735,6 +777,8 @@ export interface DisambiguatedHit {
   anchor_comparisons: AnchorComparison[];
   rationale: string;
   recommended_action: string;
+  llm_escalated?: boolean;
+  guardrail_override?: boolean;
 }
 
 export interface DisambiguationSummary {
@@ -748,6 +792,7 @@ export interface DisambiguationSummary {
   estimated_minutes_saved: number;
   guardrail_policy: string;
   items: DisambiguatedHit[];
+  execution_meta?: AgentExecutionMeta;
 }
 
 export interface PrioritizedBlocker {
@@ -799,6 +844,7 @@ export interface ExecutiveRiskBrief {
   sanctions_triage: Record<string, number>;
   similar_precedents: PrecedentItem[];
   recommended_next_step: string;
+  execution_meta?: AgentExecutionMeta;
 }
 
 export type FeedbackReasonTag =
@@ -843,6 +889,7 @@ export interface MeasuredEvalHarness {
   overall_pass_rate_pct: number;
   p0_redline_failures: number;
   suites: ProductEvalSuite[];
+  known_limitations?: string[];
 }
 
 export interface ProductMetricsResponse {
@@ -860,6 +907,7 @@ export interface ProductMetricsResponse {
     no_edit_adoption_rate_pct: number;
     avg_review_minutes: number;
     baseline_manual_minutes: number;
+    is_seeded_baseline?: boolean;
     batch_excluded_candidates: number;
     client_precheck_runs: number;
     client_precheck_first_pass_pct: number;
@@ -902,7 +950,7 @@ export interface PolicySimulationResult {
   ai_monthly_cost: number;
   expected_error_loss: number;
   net_monthly_savings: number;
-  classroom_formula_reference: number;
+  simple_stp_formula_reference: number;
   cost_reduction_pct: number;
   manual_queue_hours_saved: number;
   risk_warning?: string | null;

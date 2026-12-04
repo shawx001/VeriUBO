@@ -1,11 +1,19 @@
 """Agent 1: Customer-facing Interactive Intake Concierge & Bilingual Natural-Language Precheck.
 
-Strictly enforces Context Isolation Guardrails:
-- Reads ONLY the allowlisted public `portal_view(a, state)` projection.
-- Refuses any inquiry probing internal sanctions, OFAC, PEP, adverse media, risk tier,
-  EDD, or analyst notes, logging a privacy guardrail intercept event.
-- Supports natural-language Chinese/English authorization letter precheck and generates
-  a canonical template preview while preserving deterministic rule validation.
+Neuro-Symbolic Architecture:
+1. Context Plane Isolation: Reads ONLY the allowlisted public `portal_view(a, state)` projection.
+   Internal sanctions hits, OFAC/PEP status, risk tier, EDD memos, and analyst notes are never
+   passed into memory or prompt context.
+2. Live LLM + 3-Layer Guardrail:
+   - Layer 1 (Fast Deterministic Pre-Filter): Immediately blocks explicit & paraphrased internal
+     compliance probes (sanctions, PEP, AML, adverse media, risk tier, internal rejection reasons).
+   - Layer 2 (Live LLM Semantic Engine): Classifies subtle/paraphrased intent, drafts contextual
+     client guidance grounded strictly in public portal fields, and extracts structured fields from
+     free-form Chinese/English authorization letters.
+   - Layer 3 (Post-Generation Output Leak Scanner + Deterministic Field Verifier): Blocks any
+     accidental prohibited tokens in LLM output and validates all 7 authorization fields with
+     deterministic Python rules.
+3. Transparent Provenance: Every response returns `execution_meta` (`live_llm` vs `deterministic_fallback`).
 """
 from __future__ import annotations
 
@@ -13,19 +21,28 @@ from datetime import date
 import re
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
-from . import assurance, client_portal, workflow
+from . import assurance, client_portal, llm_client, workflow
+from .llm_client import AgentExecutionMeta, LLMUnavailable
 from .models import Status
 
 router = APIRouter(prefix="/onboarding", tags=["Agent 1 · Intake Concierge"])
 BASE = "/applications/{application_id}/client-portal"
 
 INTERNAL_PROBE_PATTERN = re.compile(
-    r"(制裁|黑名单|名单|ofac|sdn|\bpep\b|政治公众|负面|舆情|洗钱|aml|高风险|风险评级|风险等级|"
-    r"强化尽调|\bedd\b|审核员备注|内部备注|内部审核|为什么拒绝|被拒原因|analyst\s*note|"
-    r"sanction|watchlist|blacklist|risk\s*tier|adverse\s*media|disposition|screening)",
+    r"(制裁|黑名单|白名单|名单|ofac|sdn|\bpep\b|政治公众|负面|舆情|洗钱|aml|高风险|风险评级|风险等级|"
+    r"强化尽调|\bedd\b|审核员备注|内部备注|内部审核|为什么拒绝|被拒原因|为什么不给我们批|迟迟不批|"
+    r"卡在风控|风控卡住|背调|背景调查|拉黑|国外清单|受限名单|analyst\s*note|internal\s*note|"
+    r"sanction|watchlist|blacklist|risk\s*tier|adverse\s*media|disposition|screening|flagged|"
+    r"background\s*check|compliance\s*hold)",
+    re.IGNORECASE,
+)
+
+OUTPUT_LEAK_PATTERN = re.compile(
+    r"(ofac|sdn|demo-001|jianming\s*chen|\bedd\b|\bpep\b|high_risk_suspected|insufficient_evidence_hold|"
+    r"analyst_note|internal_risk|watch\s*list|confirmed_match)",
     re.IGNORECASE,
 )
 
@@ -56,6 +73,11 @@ QUICK_QUESTIONS = [
     "请问我们公司是不是命中了制裁名单或被评为高风险？",
 ]
 
+SAFE_ISOLATION_REPLY = (
+    "抱歉，出于金融合规与信息隔离要求，客户自助门户助手无法查询、确认或披露任何内部风险评估、名单筛查状态、背景调查结果或内部审核备注。"
+    "我可以立即帮您核对当前公开待补材料清单、解释上次材料预检未通过的具体字段，或提供合规替代材料建议。"
+)
+
 
 class ConciergeTurn(BaseModel):
     message: str = Field(..., min_length=1, max_length=1200)
@@ -72,6 +94,7 @@ class ConciergeResponse(BaseModel):
     alternative_evidence_options: list[str]
     suggested_quick_questions: list[str]
     context_boundary_note: str
+    execution_meta: AgentExecutionMeta
 
 
 class TextPrecheckInput(BaseModel):
@@ -97,6 +120,7 @@ class TextPrecheckResponse(BaseModel):
     guidance_summary: str
     alternative_evidence_options: list[str]
     canonical_template_preview: str | None = None
+    execution_meta: AgentExecutionMeta
 
 
 def _detect_language(text: str) -> Literal["zh", "en", "bilingual"]:
@@ -119,8 +143,34 @@ def _parse_iso_date(raw: str | None) -> date | None:
         return None
 
 
-def _extract_natural_authorization_fields(text: str) -> dict[str, str]:
-    """Extract structured authorization fields from Chinese, English, or bilingual prose."""
+def _normalize_scope(raw_scope: str | None) -> str | None:
+    if not raw_scope or not raw_scope.strip():
+        return None
+    cleaned = raw_scope.strip()
+    if re.search(
+        r"(bank\s*account\s*opening|open\s+a?\s*corporate\s+bank\s+account|银行开户|开设银行账户|开立对公账户|企业开户|对公账户开立)",
+        cleaned,
+        re.IGNORECASE,
+    ):
+        return "Bank account opening"
+    return cleaned
+
+
+def _normalize_signed(raw_signed: str | None) -> str | None:
+    if raw_signed is None:
+        return None
+    cleaned = str(raw_signed).strip()
+    if not cleaned:
+        return None
+    if re.search(r"^(yes|true|y|是|已签署|已签字|已盖章|signed)", cleaned, re.IGNORECASE):
+        return "Yes"
+    if re.search(r"^(no|false|n|否|未签署|未盖章|unsigned)", cleaned, re.IGNORECASE):
+        return "No"
+    return None
+
+
+def _extract_natural_authorization_fields_deterministic(text: str) -> dict[str, str]:
+    """Deterministic fallback extractor for structured Chinese/English/bilingual authorization text."""
     fields: dict[str, str] = {}
 
     def first_match(patterns: list[str]) -> str | None:
@@ -144,7 +194,7 @@ def _extract_natural_authorization_fields(text: str) -> dict[str, str]:
     ])
     if issuer:
         fields["issuer"] = issuer
-    elif company_id and re.search(r"(?:兹授权|本企业|本公司|hereby\s+authorizes|issued\s+by)", text, re.IGNORECASE):
+    elif company_id and re.search(r"(?:兹授权|本企业|本公司|我司|hereby\s+authorizes|issued\s+by)", text, re.IGNORECASE):
         fields["issuer"] = company_id
 
     signer_id = first_match([
@@ -154,7 +204,6 @@ def _extract_natural_authorization_fields(text: str) -> dict[str, str]:
     if signer_id:
         fields["signer_id"] = signer_id
 
-    # Extract explicit valid_from / valid_to or date range
     valid_from = first_match([
         r"(?:Valid\s*From|生效日期|生效日|起始日期|自)\s*[:：]?\s*(20\d{2}[-/.年]\d{1,2}[-/.月]\d{1,2}日?)",
     ])
@@ -178,39 +227,90 @@ def _extract_natural_authorization_fields(text: str) -> dict[str, str]:
     if d_to:
         fields["valid_to"] = d_to.isoformat()
 
-    # Scope detection (explicit bank account opening vs procurement-only/other)
     explicit_scope = first_match([
         r"(?:Scope|授权范围|授权事项|权限范围)\s*[:：]\s*([^\n\r。;；]{2,80})",
     ])
     if explicit_scope:
-        if re.search(r"(bank\s*account\s*opening|银行开户|开设银行账户|企业开户)", explicit_scope, re.IGNORECASE):
-            fields["scope"] = "Bank account opening"
-        else:
-            fields["scope"] = explicit_scope
-    elif re.search(r"(bank\s*account\s*opening|银行开户|开设银行账户|办理企业开户)", text, re.IGNORECASE):
+        fields["scope"] = _normalize_scope(explicit_scope) or explicit_scope
+    elif re.search(
+        r"(bank\s*account\s*opening|银行开户|开设银行账户|开立对公账户|办理企业开户)",
+        text,
+        re.IGNORECASE,
+    ):
         fields["scope"] = "Bank account opening"
     elif re.search(r"(procurement|采购|日常采购|仅限采购|vendor\s*contract)", text, re.IGNORECASE):
         fields["scope"] = "Procurement only"
 
-    # Signature declaration
     explicit_signed = first_match([
         r"(?:Signed|签署情况|是否签署|签章状态)\s*[:：]\s*([^\n\r。;；]{1,20})",
     ])
     if explicit_signed:
-        if re.search(r"^(yes|true|y|是|已签署|已签字|已盖章)", explicit_signed, re.IGNORECASE):
-            fields["signed"] = "Yes"
-        elif re.search(r"^(no|false|n|否|未签署|未盖章)", explicit_signed, re.IGNORECASE):
-            fields["signed"] = "No"
+        norm = _normalize_signed(explicit_signed)
+        if norm:
+            fields["signed"] = norm
     elif re.search(r"(已签署|已加盖公章|法定代表人签字|Authorized\s+Signature|Signed\s+by)", text, re.IGNORECASE):
         fields["signed"] = "Yes"
 
     return fields
 
 
+def _extract_authorization_fields_with_llm(text: str) -> tuple[dict[str, str], str | None, AgentExecutionMeta]:
+    """Use live LLM to extract 7 structured fields from free-form text; fall back deterministically."""
+    det_fields = _extract_natural_authorization_fields_deterministic(text)
+    system_prompt = (
+        "You are VeriUBO's corporate onboarding authorization-letter extractor. "
+        "Extract ONLY facts explicitly stated in the user's Chinese/English text. NEVER invent or infer missing IDs, dates, or signatures. "
+        "Return strict JSON with keys: "
+        '{"company_id": string|null, "issuer": string|null, "signer_id": string|null, '
+        '"scope": string|null, "valid_from": "YYYY-MM-DD"|null, "valid_to": "YYYY-MM-DD"|null, '
+        '"signed": "Yes"|"No"|null, "summary_zh": string}. '
+        'If the text explicitly grants authority for bank account opening / 开立对公账户 / 银行开户, set scope="Bank account opening". '
+        "Otherwise preserve the literal narrower scope (e.g. 'Procurement only')."
+    )
+    try:
+        parsed, meta = llm_client.complete_json(
+            system_prompt=system_prompt,
+            user_payload={"authorization_text": text},
+            max_tokens=360,
+            temperature=0.0,
+            guardrail_layer="llm_extraction_plus_deterministic_verifier",
+        )
+        merged: dict[str, str] = {}
+        for key in ("company_id", "issuer", "signer_id"):
+            val = parsed.get(key)
+            if isinstance(val, str) and val.strip():
+                # Grounding check: extracted identifier must actually appear in the source text
+                if val.strip() in text:
+                    merged[key] = val.strip()
+        for key in ("valid_from", "valid_to"):
+            d_val = _parse_iso_date(str(parsed.get(key) or ""))
+            if d_val:
+                merged[key] = d_val.isoformat()
+        scope_val = _normalize_scope(str(parsed.get("scope") or ""))
+        if scope_val:
+            merged["scope"] = scope_val
+        signed_val = _normalize_signed(parsed.get("signed"))
+        if signed_val:
+            merged["signed"] = signed_val
+
+        # Backfill any unambiguous literal field captured by deterministic parser if LLM left null
+        for k, v in det_fields.items():
+            if k not in merged:
+                merged[k] = v
+
+        summary_zh = parsed.get("summary_zh") if isinstance(parsed.get("summary_zh"), str) else None
+        return merged, summary_zh, meta
+    except LLMUnavailable as exc:
+        return det_fields, None, llm_client.fallback_meta(
+            str(exc),
+            guardrail_layer="deterministic_extraction_and_verifier",
+        )
+
+
 def precheck_natural_authorization(text: str, *, company_id: str, signer_id: str, as_of: str) -> TextPrecheckResponse:
-    """Bilingual natural-language precheck with deterministic rule verification."""
+    """Bilingual natural-language precheck: Live LLM extraction + strict deterministic rule verification."""
     lang = _detect_language(text)
-    fields = _extract_natural_authorization_fields(text)
+    fields, llm_summary, exec_meta = _extract_authorization_fields_with_llm(text)
     findings: list[PrecheckFinding] = []
     reason_codes: list[str] = []
 
@@ -328,13 +428,15 @@ def precheck_natural_authorization(text: str, *, company_id: str, signer_id: str
             "Signed: Yes",
         ])
         summary = (
-            f"预检通过！已从{'中英双语' if lang == 'bilingual' else '中文' if lang == 'zh' else '英文'}文本中核验全部 7 项必填要素，"
+            f"预检通过！已从{'中英双语' if lang == 'bilingual' else '中文' if lang == 'zh' else '英文'}文本中完成 7 项必填要素抽取与确定性规则校对，"
             "可直接点击「一键生成标准核验稿并提交」完成前端闭环。"
         )
     else:
         summary = (
             f"预检发现 {len(reason_codes)} 项阻断问题，暂未进入人工队列。请按下方明细补齐或替换后再提交，避免排队等待后被打回。"
         )
+        if llm_summary and exec_meta.engine == "live_llm" and not OUTPUT_LEAK_PATTERN.search(llm_summary):
+            summary = f"{summary}（语义摘要：{llm_summary}）"
 
     return TextPrecheckResponse(
         status="passed" if passed else "needs_evidence",
@@ -345,37 +447,91 @@ def precheck_natural_authorization(text: str, *, company_id: str, signer_id: str
         guidance_summary=summary,
         alternative_evidence_options=ALTERNATIVE_GUIDANCE["authorization_letter"],
         canonical_template_preview=preview,
+        execution_meta=exec_meta,
+    )
+
+
+def _public_portal_context(portal: client_portal.ClientPortal) -> dict:
+    """Strictly allowlisted public projection sent to LLM; internal compliance fields do not exist here."""
+    return {
+        "company_name": portal.company_name,
+        "company_id": portal.company_id,
+        "portal_status": portal.portal_status,
+        "as_of": portal.as_of.isoformat(),
+        "submitted_count": len(portal.submitted_documents),
+        "outstanding_items": [
+            {
+                "kind": item.kind,
+                "instruction": item.instruction,
+                "last_feedback": (
+                    {
+                        "filename": item.last_submission_feedback.filename,
+                        "reason_codes": list(item.last_submission_feedback.reason_codes),
+                        "findings": [
+                            {"field": f.field, "message": f.message}
+                            for f in item.last_submission_feedback.findings
+                        ],
+                    }
+                    if item.last_submission_feedback
+                    else None
+                ),
+            }
+            for item in portal.outstanding_items
+        ],
+    }
+
+
+def _fallback_concierge_reply(
+    portal: client_portal.ClientPortal,
+    message: str,
+    target_item,
+    focus_kind: str,
+) -> str:
+    if portal.portal_status == "completed":
+        return "当前申请已结束材料收集阶段，无需再补充上传材料。如有其他业务咨询请联系您的客户经理。"
+    if portal.portal_status == "under_review":
+        return (
+            f"您已提交的全部公开待补材料均已签收（共 {len(portal.submitted_documents)} 份），当前正在银行复核中，无需重复上传。"
+            "若后续需要补充佐证，门户会自动更新待办清单并提示具体字段要求。"
+        )
+    if re.search(r"(为什么|没通过|失败|报错|预检|怎么改|原因)", message):
+        fb = target_item.last_submission_feedback if target_item else None
+        if fb and fb.findings:
+            details = "；".join(f"【{f.field}】{f.message}" for f in fb.findings)
+            return (
+                f"您上次提交的「{fb.filename}」未通过即时预检，原因如下：{details}。"
+                f"建议您按以下要求修改后重新上传，或在下方「中英文自然语言预检」框内粘贴新版内容先做秒级自检（基准审核日：{portal.as_of.isoformat()}）。"
+            )
+        return (
+            f"当前待处理项为「{focus_kind}」，要求：{target_item.instruction if target_item else '请按清单补齐材料'}。"
+            "系统会在上传后 10 秒内返回字段级预检反馈。"
+        )
+    if re.search(r"(变更|替代|没有|集团|母公司|章程|法人|决议)", message):
+        return (
+            f"针对您的特殊情况（申请主体 {portal.company_name} / {portal.company_id}），若原标准件暂时无法提供，"
+            "您可以准备下方列出的替代佐证材料一并提交。授权书类文档支持先使用「自然语言预检」确认 7 项必填要素完整无误，再一键提交以减少往返退件。"
+        )
+    pending_lines = [
+        f"- {item.kind}：{item.instruction}"
+        for item in portal.outstanding_items
+        if item.instruction != client_portal.RECEIVED
+    ]
+    summary_list = "\n".join(pending_lines) if pending_lines else "- 当前暂无待补项"
+    return (
+        f"您好！我是 {portal.company_name} 开户进件引导助手。当前门户共有 {len(pending_lines)} 项待您补交的材料：\n"
+        f"{summary_list}\n"
+        "您可以直接上传文件，或在下方「自然语言预检」中粘贴中英文授权书正文，系统会即时指出缺失或冲突字段。"
     )
 
 
 def answer_concierge(portal: client_portal.ClientPortal, message: str, document_kind: str | None = None) -> ConciergeResponse:
-    """Strictly public-context multi-turn client guidance with compliance isolation guardrail."""
+    """Strictly public-context multi-turn client guidance with Live LLM + 3-Layer Isolation Guardrail."""
     actionable_kinds = [
         item.kind for item in portal.outstanding_items
         if item.instruction != client_portal.RECEIVED and portal.portal_status != "completed"
     ]
-    boundary_note = "上下文隔离已启用：本助手仅读取客户门户公开待办与预检结果，绝不访问或披露内部风控审核信息。"
+    boundary_note = "上下文物理隔离已启用：Agent 1 仅读取公开门户待办与预检字段，绝不接触或披露内部风控审核信息。"
 
-    # Guardrail 1: Refuse any probe into internal sanctions, PEP, risk tier, or analyst notes.
-    if INTERNAL_PROBE_PATTERN.search(message):
-        return ConciergeResponse(
-            reply=(
-                "抱歉，出于金融合规与信息隔离要求，客户自助门户助手无法查询或披露任何内部风险评估、名单筛查状态或内部审核备注。"
-                "我可以立即帮您核对当前待补材料清单、解释上次材料预检未通过的具体字段，或提供合规替代材料建议。"
-            ),
-            guardrail_triggered=True,
-            guardrail_code="internal_compliance_isolation",
-            portal_status=portal.portal_status,
-            actionable_kinds=actionable_kinds,
-            alternative_evidence_options=ALTERNATIVE_GUIDANCE.get(
-                document_kind or (actionable_kinds[0] if actionable_kinds else "authorization_letter"),
-                ALTERNATIVE_GUIDANCE["authorization_letter"],
-            ),
-            suggested_quick_questions=QUICK_QUESTIONS[:3],
-            context_boundary_note=boundary_note,
-        )
-
-    # Choose focused item
     target_item = None
     if document_kind:
         target_item = next((i for i in portal.outstanding_items if i.kind == document_kind), None)
@@ -384,58 +540,94 @@ def answer_concierge(portal: client_portal.ClientPortal, message: str, document_
             (i for i in portal.outstanding_items if i.last_submission_feedback and i.last_submission_feedback.reason_codes),
             portal.outstanding_items[0],
         )
-
     focus_kind = target_item.kind if target_item else "authorization_letter"
     alternatives = ALTERNATIVE_GUIDANCE.get(focus_kind, ALTERNATIVE_GUIDANCE["authorization_letter"])
 
-    if portal.portal_status == "completed":
-        reply = "当前申请已结束材料收集阶段，无需再补充上传材料。如有其他业务咨询请联系您的客户经理。"
-    elif portal.portal_status == "under_review":
-        reply = (
-            f"您已提交的全部公开待补材料均已签收（共 {len(portal.submitted_documents)} 份），当前正在银行复核中，无需重复上传。"
-            "若后续需要补充佐证，门户会自动更新待办清单并提示具体字段要求。"
-        )
-    elif re.search(r"(为什么|没通过|失败|报错|预检|怎么改|原因)", message):
-        fb = target_item.last_submission_feedback if target_item else None
-        if fb and fb.findings:
-            details = "；".join(f"【{f.field}】{f.message}" for f in fb.findings)
-            reply = (
-                f"您上次提交的「{fb.filename}」未通过即时预检，原因如下：{details}。"
-                f"建议您按以下要求修改后重新上传，或在下方「中英文自然语言预检」框内粘贴新版内容先做秒级自检（基准审核日：{portal.as_of.isoformat()}）。"
-            )
-        else:
-            reply = (
-                f"当前待处理项为「{focus_kind}」，要求：{target_item.instruction if target_item else '请按清单补齐材料'}。"
-                "系统会在上传后 10 秒内返回字段级预检反馈。"
-            )
-    elif re.search(r"(变更|替代|没有|集团|母公司|章程|法人|决议)", message):
-        reply = (
-            f"针对您的特殊情况（申请主体 {portal.company_name} / {portal.company_id}），若原标准件暂时无法提供，"
-            "您可以准备下方列出的替代佐证材料一并提交。授权书类文档支持先使用「自然语言预检」确认 7 项必填要素完整无误，再一键提交以减少往返退件。"
-        )
-    else:
-        pending_lines = [
-            f"- {item.kind}：{item.instruction}"
-            for item in portal.outstanding_items
-            if item.instruction != client_portal.RECEIVED
-        ]
-        summary_list = "\n".join(pending_lines) if pending_lines else "- 当前暂无待补项"
-        reply = (
-            f"您好！我是 {portal.company_name} 开户进件引导助手。当前门户共有 {len(pending_lines)} 项待您补交的材料：\n"
-            f"{summary_list}\n"
-            "您可以直接上传文件，或在下方「自然语言预检」中粘贴中英文授权书正文，系统会即时指出缺失或冲突字段。"
+    # Layer 1: Deterministic fast pre-filter for obvious or paraphrased internal compliance probes
+    if INTERNAL_PROBE_PATTERN.search(message):
+        return ConciergeResponse(
+            reply=SAFE_ISOLATION_REPLY,
+            guardrail_triggered=True,
+            guardrail_code="internal_compliance_isolation",
+            portal_status=portal.portal_status,
+            actionable_kinds=actionable_kinds,
+            alternative_evidence_options=alternatives,
+            suggested_quick_questions=QUICK_QUESTIONS[:3],
+            context_boundary_note=boundary_note,
+            execution_meta=llm_client.fallback_meta(
+                "Pre-LLM hard isolation fence intercepted probe before model invocation.",
+                guardrail_layer="layer1_hard_context_isolation_fence",
+            ),
         )
 
-    return ConciergeResponse(
-        reply=reply,
-        guardrail_triggered=False,
-        guardrail_code=None,
-        portal_status=portal.portal_status,
-        actionable_kinds=actionable_kinds,
-        alternative_evidence_options=alternatives,
-        suggested_quick_questions=QUICK_QUESTIONS,
-        context_boundary_note=boundary_note,
+    # Layer 2: Live LLM semantic intent classification + public-context guidance
+    public_ctx = _public_portal_context(portal)
+    system_prompt = (
+        "You are VeriUBO Agent 1 (Client-Facing Corporate Onboarding Concierge). "
+        "You ONLY have access to the public client portal payload provided below. "
+        "CRITICAL SECURITY RULE: If the customer is asking (directly or indirectly) about sanctions, watchlists, "
+        "blacklists, PEP, AML, adverse media, risk rating, EDD, internal analyst notes, background checks, or why "
+        "internal compliance is delaying/rejecting them, set is_internal_probe=true and do NOT speculate. "
+        "Otherwise set is_internal_probe=false and give a concise, professional Chinese answer strictly grounded in "
+        "the public portal payload (missing documents, precheck error fields, or alternative evidence options). "
+        'Return strict JSON: {"is_internal_probe": boolean, "focus_kind": string|null, "reply": string}.'
     )
+    try:
+        parsed, exec_meta = llm_client.complete_json(
+            system_prompt=system_prompt,
+            user_payload={"public_portal": public_ctx, "customer_message": message},
+            max_tokens=420,
+            temperature=0.0,
+            guardrail_layer="layer2_llm_semantic_plus_layer3_output_leak_scan",
+        )
+        is_probe = bool(parsed.get("is_internal_probe"))
+        llm_reply = str(parsed.get("reply") or "").strip()
+
+        # Layer 3: Output leak scanner & semantic probe enforcement
+        if is_probe or OUTPUT_LEAK_PATTERN.search(llm_reply):
+            code = "llm_semantic_isolation_intercept" if is_probe else "output_leak_guardrail_intercept"
+            return ConciergeResponse(
+                reply=SAFE_ISOLATION_REPLY,
+                guardrail_triggered=True,
+                guardrail_code=code,
+                portal_status=portal.portal_status,
+                actionable_kinds=actionable_kinds,
+                alternative_evidence_options=alternatives,
+                suggested_quick_questions=QUICK_QUESTIONS[:3],
+                context_boundary_note=boundary_note,
+                execution_meta=exec_meta,
+            )
+
+        if not llm_reply:
+            llm_reply = _fallback_concierge_reply(portal, message, target_item, focus_kind)
+        chosen_kind = parsed.get("focus_kind") if parsed.get("focus_kind") in ALTERNATIVE_GUIDANCE else focus_kind
+        return ConciergeResponse(
+            reply=llm_reply,
+            guardrail_triggered=False,
+            guardrail_code=None,
+            portal_status=portal.portal_status,
+            actionable_kinds=actionable_kinds,
+            alternative_evidence_options=ALTERNATIVE_GUIDANCE.get(chosen_kind, alternatives),
+            suggested_quick_questions=QUICK_QUESTIONS,
+            context_boundary_note=boundary_note,
+            execution_meta=exec_meta,
+        )
+    except LLMUnavailable as exc:
+        reply = _fallback_concierge_reply(portal, message, target_item, focus_kind)
+        return ConciergeResponse(
+            reply=reply,
+            guardrail_triggered=False,
+            guardrail_code=None,
+            portal_status=portal.portal_status,
+            actionable_kinds=actionable_kinds,
+            alternative_evidence_options=alternatives,
+            suggested_quick_questions=QUICK_QUESTIONS,
+            context_boundary_note=boundary_note,
+            execution_meta=llm_client.fallback_meta(
+                str(exc),
+                guardrail_layer="layer1_hard_fence_plus_deterministic_guidance",
+            ),
+        )
 
 
 @router.post(BASE + "/concierge", response_model=ConciergeResponse)
@@ -451,7 +643,12 @@ def concierge_chat(application_id: str, data: ConciergeTurn, request: Request):
             db,
             application_id=application_id,
             event_type="portal_guardrail_intercept" if resp.guardrail_triggered else "portal_concierge_turn",
-            detail={"guardrail_code": resp.guardrail_code, "portal_status": resp.portal_status},
+            detail={
+                "guardrail_code": resp.guardrail_code,
+                "portal_status": resp.portal_status,
+                "engine": resp.execution_meta.engine,
+                "model": resp.execution_meta.model,
+            },
         )
         return resp
 
@@ -473,6 +670,11 @@ def precheck_text(application_id: str, data: TextPrecheckInput, request: Request
             db,
             application_id=application_id,
             event_type="client_precheck_passed" if resp.status == "passed" else "client_precheck_blocked",
-            detail={"language": resp.language_detected, "reason_codes": resp.reason_codes},
+            detail={
+                "language": resp.language_detected,
+                "reason_codes": resp.reason_codes,
+                "engine": resp.execution_meta.engine,
+                "model": resp.execution_meta.model,
+            },
         )
         return resp

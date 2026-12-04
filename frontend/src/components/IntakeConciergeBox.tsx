@@ -217,7 +217,9 @@ export const IntakeConciergeBox: React.FC<IntakeConciergeBoxProps> = ({
                           )}
                         </span>
                         <span className="text-[10px] font-mono text-[#6B665C]">
-                          仅公开门户上下文
+                          {t.response.execution_meta?.engine === 'live_llm'
+                            ? `Live LLM · ${t.response.execution_meta.model} · ${t.response.execution_meta.latency_ms}ms · 公开隔离`
+                            : '确定性护栏兜底 · 仅公开门户上下文'}
                         </span>
                       </div>
                       <p className="text-[#2B2823] leading-relaxed whitespace-pre-wrap">
@@ -342,7 +344,22 @@ export const IntakeConciergeBox: React.FC<IntakeConciergeBoxProps> = ({
                     : 'border-[#9F1239]/30 bg-[#FDF2F4]'
                 }`}
               >
-                <div className="font-semibold text-[#0B1220]">{precheck.guidance_summary}</div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="font-semibold text-[#0B1220]">{precheck.guidance_summary}</div>
+                  {precheck.execution_meta && (
+                    <span
+                      className={`text-[10px] font-mono px-2 py-0.5 rounded-[2px] border shrink-0 ${
+                        precheck.execution_meta.engine === 'live_llm'
+                          ? 'bg-emerald-50 text-[#14532D] border-[#14532D]/25'
+                          : 'bg-white text-[#6B665C] border-[#D4CCB8]'
+                      }`}
+                    >
+                      {precheck.execution_meta.engine === 'live_llm'
+                        ? `Live LLM (${precheck.execution_meta.model}) + 规则校验 · ${precheck.execution_meta.latency_ms}ms`
+                        : '确定性规则抽取与校验（未配置 LLM Key）'}
+                    </span>
+                  )}
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   {precheck.findings.map((f, i) => (
                     <div

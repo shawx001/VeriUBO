@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Bot, Check, Download, FileUp, Loader2, Play, Plus } from 'lucide-react';
+import { ArrowLeft, Bot, Check, Cpu, Download, FileUp, Loader2, Play, Plus } from 'lucide-react';
 import {
   AgentNotificationToast,
   type AgentNotificationItem,
@@ -9,6 +9,7 @@ import { DecisionModal } from './components/DecisionModal';
 import { EvidenceViewer } from './components/EvidenceViewer';
 import { GuidedDemoPlayer } from './components/GuidedDemoPlayer';
 import { KYBOnboardingView } from './components/KYBOnboardingView';
+import { LLMSettingsModal } from './components/LLMSettingsModal';
 import { NewApplicationModal } from './components/NewApplicationModal';
 import { OwnershipGraph } from './components/OwnershipGraph';
 import { ProductInsightsView } from './components/ProductInsightsView';
@@ -40,6 +41,7 @@ import type {
   IntakePayload,
   Investigation,
   InvestigationMode,
+  LLMConfigPublic,
   MonitoringDetail,
   MonitoringEventPayload,
   MonitoringPolicyPayload,
@@ -98,6 +100,8 @@ export function App() {
   const [newAppOpen, setNewAppOpen] = useState(false);
   const [decisionOpen, setDecisionOpen] = useState(false);
   const [guidedDemoOpen, setGuidedDemoOpen] = useState(false);
+  const [llmModalOpen, setLlmModalOpen] = useState(false);
+  const [llmConfig, setLlmConfig] = useState<LLMConfigPublic | null>(null);
   const [insightsSubTab, setInsightsSubTab] = useState<'metrics' | 'simulator' | 'model'>('metrics');
   const [portalDemoCue, setPortalDemoCue] = useState<{
     id: number;
@@ -326,10 +330,12 @@ export function App() {
     const h = await apiClient.checkHealth();
     setHealth(h);
     if (h) {
-      const [remoteCases, queues] = await Promise.all([
+      const [remoteCases, queues, llmCfg] = await Promise.all([
         apiClient.listCases().catch(() => []),
         refreshQueues(),
+        onboardingApi.getLlmConfig().catch(() => null),
       ]);
+      if (llmCfg) setLlmConfig(llmCfg);
       const defaultAppId =
         queues.ovs.find((o) => o.application_id === 'KYB-MERIDIAN-CDD')?.application_id ??
         queues.ovs[0]?.application_id;
@@ -1061,12 +1067,30 @@ export function App() {
           {health && (
             <button
               type="button"
+              onClick={() => setLlmModalOpen(true)}
+              className={`px-2.5 py-1 rounded-[3px] border text-[11px] font-mono inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                llmConfig?.configured
+                  ? 'border-emerald-400/50 bg-emerald-950/50 text-emerald-200 hover:bg-emerald-900/60'
+                  : 'border-white/20 bg-[#162033] text-slate-200 hover:border-[#C59B43]/60'
+              }`}
+              title="配置 Agent 1 & Agent 2 的真实 LLM 接口（支持 OpenAI / DeepSeek / 通义千问 / Gemini / Ollama）"
+            >
+              <Cpu className="w-3 h-3 text-[#C59B43]" />
+              <span className="hidden lg:inline">
+                {llmConfig?.configured ? `LLM · ${llmConfig.model}` : '配置 LLM'}
+              </span>
+            </button>
+          )}
+
+          {health && (
+            <button
+              type="button"
               onClick={() => setGuidedDemoOpen(true)}
               className="px-3 py-1 rounded-[3px] bg-[#C59B43] hover:bg-[#D7AE57] text-[#0B1220] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
-              title="一键自动演练 7 步完整产品 Demo（含真实后端调用与讲解）"
+              title="一键演练 5 步全链路业务闭环与 Before & After 价值对照"
             >
               <Play className="w-3 h-3 fill-current" />
-              自助演示
+              全链路演示
             </button>
           )}
 
@@ -1405,6 +1429,19 @@ export function App() {
       )}
 
       {/* === 全局弹窗 === */}
+      <LLMSettingsModal
+        isOpen={llmModalOpen}
+        onClose={() => setLlmModalOpen(false)}
+        onUpdated={(cfg) => {
+          setLlmConfig(cfg);
+          showToast(
+            cfg.configured
+              ? `已启用实时 LLM 引擎 (${cfg.model})，Agent 1 & Agent 2 将走真实模型推理 + 硬护栏校验。`
+              : '已切换为确定性护栏兜底模式。'
+          );
+        }}
+      />
+
       <NewApplicationModal
         isOpen={newAppOpen}
         actor={effectiveActor}
